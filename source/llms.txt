@@ -1,0 +1,14 @@
+# EasyBuild: the file, the tree, and the run
+
+> Interactive book and reference explaining EasyBuild easyconfigs, software trees, toolchains, and HPC stack builds from first principles.
+
+- Website: https://hpceb.rgoswami.me/
+- Repository: https://github.com/HaoZeke/what-easybuild-is-doing
+- Author: Rohit Goswami
+
+## Sections
+
+- [Journeys](https://hpceb.rgoswami.me/journeys.html)
+- [RecipeReader (Part A: Recipe)](https://hpceb.rgoswami.me/part-a-recipe.html)
+- [StackWalker (Part A: Stack)](https://hpceb.rgoswami.me/part-a-stack.html)
+- [ReframeReader (Part A: Test)](https://hpceb.rgoswami.me/part-a-test.html)
