@@ -1,0 +1,25 @@
+{
+  "projectTitle": "what-easybuild-is-doing",
+  "description": "Documentation, scripts, and walkthroughs explaining EasyBuild build pipelines, toolchains, and HPC software-stack automation.",
+  "folders": [
+    "docs",
+    "src",
+    "scripts",
+    "examples"
+  ],
+  "excludeFolders": [
+    ".git",
+    ".pixi",
+    "build",
+    "dist",
+    "node_modules"
+  ],
+  "excludeFiles": [
+    "pixi.lock",
+    "uv.lock"
+  ],
+  "rules": [
+    "Reference official EasyBuild easyconfig and easyblock conventions.",
+    "Keep toolchain versions and module hierarchy examples consistent with shipped scripts."
+  ]
+}
