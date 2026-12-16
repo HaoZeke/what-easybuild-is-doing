@@ -6,6 +6,7 @@ consolidated page and an EPUB is tested from the first commit rather than
 assumed. That claim is the reason this book is built with Sphinx at all.
 """
 
+import importlib.util
 import os
 import sys
 
@@ -34,6 +35,9 @@ extensions = [
     "eb_knowl",
     "eb_ask",
 ]
+if importlib.util.find_spec("sphinx_sitemap"):
+    extensions.append("sphinx_sitemap")
+    sitemap_url_scheme = "{link}"
 
 # Bibliography is refs.bib. McCalpin 1995 is the one entry with no DOI.
 bibtex_bibfiles = ["refs.bib"]
@@ -59,7 +63,7 @@ nitpicky = True
 
 html_theme = "shibuya"
 html_static_path = ["_static"]
-html_extra_path = ["CNAME", "_headers"]
+html_extra_path = ["CNAME", "_headers", "robots.txt", "llms.txt"]
 html_baseurl = "https://hpceb.rgoswami.me/"
 # Typography and layout for long-form reading, layered over the theme rather
 # than replacing it. Scoped to article.yue so navigation keeps the theme's
@@ -146,6 +150,9 @@ epub_exclude_files = [
     # a stale artifact from a previous run into a failed build.
     ".buildinfo.bak",
     "CNAME",
+    "_headers",
+    "robots.txt",
+    "llms.txt",
 ]
 # eb-transcript.css is deliberately absent from that list. A transcript is
 # static text and renders in the EPUB, so its stylesheet belongs there.
