@@ -54,6 +54,15 @@ The `charmap` step needs the `eb-stack` binary. Set `EB_STACK` to it when
 it is not on `PATH`, which is the normal case on a build host where the
 engine was compiled rather than installed.
 
+### Updating the search index
+
+`pixi run -e docs ask-ingest` reads the sources in `source/ask-sources.toml`.
+Use `--offline` to read the local cache. The HTML build combines these
+passages with the chapters. To refresh an existing HTML book, run
+`pixi run -e docs python scripts/merge_ask_pack.py`. Running the command
+again replaces the external passages and keeps the word counts for the
+full chapters.
+
 ## Layout
 
 ```
