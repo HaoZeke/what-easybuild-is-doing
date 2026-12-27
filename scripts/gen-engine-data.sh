@@ -37,20 +37,26 @@ trap 'rm -f "$tmp"' EXIT
 
 python3 - "$tmp" <<'PY'
 import json
+import string
 import sys
 
 with open(sys.argv[1]) as handle:
     table = json.load(handle)
 
-if not table.get("prefix"):
-    raise SystemExit("gen-engine-data: export carries no class-name prefix")
+if table.get("prefix") != "EB_":
+    raise SystemExit("gen-engine-data: expected the EasyBuild class prefix EB_")
 
+# The framework stores two spelling keys as raw pairs. Its encoder looks
+# up one character at a time, so a lone quote or backslash passes through.
+escaped = {r"\'": "_apostrophe_", r"\\": "_backslash_"}
+keys = (set(string.punctuation + " ") - {"'", "\\"}) | escaped.keys()
 entries = table.get("charmap") or []
-if len(entries) < 20:
-    raise SystemExit(f"gen-engine-data: only {len(entries)} substitutions, which cannot be right")
-
+if len(entries) != len(keys) or {e.get("from") for e in entries} != keys:
+    raise SystemExit("gen-engine-data: unexpected or duplicate EasyBuild encoding keys")
 for entry in entries:
-    if len(entry.get("from", "")) != 1 or not entry.get("to"):
+    key = entry["from"]
+    value = entry.get("to")
+    if not isinstance(value, str) or not value or (key in escaped and value != escaped[key]):
         raise SystemExit(f"gen-engine-data: malformed entry {entry!r}")
 PY
 

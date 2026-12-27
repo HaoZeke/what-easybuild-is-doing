@@ -48,6 +48,8 @@ function fail(msg) {
   const names = [
     "code-server", "c++", "C#", "Xerces-C++", "GROMACS", "Qt6",
     "Python-bundle-PyPI", "zlib-ng", "R",
+    // Exercise the single characters too. The table contains escaped pairs.
+    "'", "''", "a'b", "\\", "\\\\", "a\\b",
   ];
   // Every mapped character, alone and doubled and embedded, since the doubling
   // is where a collapsing bug would hide.
