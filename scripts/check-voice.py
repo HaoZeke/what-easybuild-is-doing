@@ -43,6 +43,9 @@ PERSON_SIT = re.compile(r"\bsit down\b", re.I)
 # "you want" is a you-rule hit, not software-wants, when you is allowed.
 YOU_WANT = re.compile(r"\byou want\b", re.I)
 
+# State the cause in the sentence that describes the mechanism.
+BECAUSE_RE = re.compile(r"\bbecause\b", re.I)
+
 # A person or site wanting something is not software wanting it.
 PERSON_WANT = re.compile(
     r"\b(everyone|almost everyone|colleague|somebody|someone|"
@@ -166,6 +169,12 @@ def main() -> int:
                     continue
                 problems.append(
                     f"{path.relative_to(ROOT)}:{n}: software {word}"
+                )
+            for m in BECAUSE_RE.finditer(line):
+                if in_spans(m.start(), quotes):
+                    continue
+                problems.append(
+                    f"{path.relative_to(ROOT)}:{n}: because-clause"
                 )
 
     if problems:

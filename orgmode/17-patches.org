@@ -57,13 +57,11 @@ Only a file is placed where the build expects one.
 A recipe can provide an entire makefile fragment instead of a diff against one.
 Some packages require their build configuration as a file.
 The extra source provides the required file.
-The second element does not imply that a directory means copy.
-An integer denotes a strip level.
-A string combined with a name ending in =.patch= is a =sourcepath=.
-The diff is applied *in* that subdirectory.
-A string combined with a name that is *not* =.patch= indicates a copy.
-=('extra-makefile.include', '.')= is a copy because of its name; the directory plays no part.
-=('foo.patch', 'src')= does not represent a copy.
+An integer in the second position gives the strip level.
+For a string, the suffix of the first entry decides what happens.
+In =('extra-makefile.include', '.')= EasyBuild copies the file into the current directory.
+In =('foo.patch', 'src')= it applies the diff in =src=.
+Here the second string supplies the =sourcepath=.
 In either case the file requires a checksum.
 [[file:07-a-checksum-is-a-claim-about-bytes.org][A checksum is a claim about bytes]] applies to patches in the same manner as to sources.
 * The strip level
