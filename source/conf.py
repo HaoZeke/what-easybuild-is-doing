@@ -8,6 +8,7 @@ assumed. That claim is the reason this book is built with Sphinx at all.
 
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath("_ext"))
 
@@ -118,7 +119,15 @@ epub_use_index = False
 # stylesheet, a mount script and an encoding table that nothing reads. The
 # charmap also has no mimetype Sphinx recognises, which under -W turns that
 # dead weight into a failed build.
+# The book displays the rendered SVGs. The three source formats are
+# inputs to the diagram renderers and have no media type in an EPUB.
+_diagrams = Path(__file__).parent / "_static" / "diagrams"
 epub_exclude_files = [
+    *(
+        f"_static/diagrams/{path.name}"
+        for path in sorted(_diagrams.iterdir())
+        if path.suffix in {".d2", ".dot", ".mmd"}
+    ),
     "search.html",
     # A knowl fetches a fragment and Ask ranks a pack, and an e-reader can do
     # neither. The extensions emit no mount points there, so these assets
