@@ -6,9 +6,9 @@ consolidated page and an EPUB is tested from the first commit rather than
 assumed. That claim is the reason this book is built with Sphinx at all.
 """
 
-import importlib.util
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath("_ext"))
 
@@ -34,10 +34,9 @@ extensions = [
     # construction; see their modules for what the epub gets instead.
     "eb_knowl",
     "eb_ask",
+    "sphinx_sitemap",
 ]
-if importlib.util.find_spec("sphinx_sitemap"):
-    extensions.append("sphinx_sitemap")
-    sitemap_url_scheme = "{link}"
+sitemap_url_scheme = "{link}"
 
 # Bibliography is refs.bib. McCalpin 1995 is the one entry with no DOI.
 bibtex_bibfiles = ["refs.bib"]
@@ -120,7 +119,15 @@ epub_use_index = False
 # stylesheet, a mount script and an encoding table that nothing reads. The
 # charmap also has no mimetype Sphinx recognises, which under -W turns that
 # dead weight into a failed build.
+# The book displays the rendered SVGs. The three source formats are
+# inputs to the diagram renderers and have no media type in an EPUB.
+_diagrams = Path(__file__).parent / "_static" / "diagrams"
 epub_exclude_files = [
+    *(
+        f"_static/diagrams/{path.name}"
+        for path in sorted(_diagrams.iterdir())
+        if path.suffix in {".d2", ".dot", ".mmd"}
+    ),
     "search.html",
     # A knowl fetches a fragment and Ask ranks a pack, and an e-reader can do
     # neither. The extensions emit no mount points there, so these assets
@@ -153,6 +160,9 @@ epub_exclude_files = [
     "_headers",
     "robots.txt",
     "llms.txt",
+    "sitemap.xml",
+    "_static/preview.svg",
+    "_static/preview.png",
 ]
 # eb-transcript.css is deliberately absent from that list. A transcript is
 # static text and renders in the EPUB, so its stylesheet belongs there.
@@ -170,5 +180,33 @@ def _uncloak_mailto(app, doctree, fromdocname):
         node.replace_self(nodes.literal(text, text))
 
 
+def _manual_preview(app, pagename, templatename, context, doctree):
+    """Use the chapter text for its preview and the book cover for sharing."""
+    import html
+    import re
+
+    from docutils import nodes
+
+    meta = dict(context.get("meta") or {})
+    if not meta.get("cover") and not meta.get("image"):
+        meta["cover"] = html_baseurl + "_static/preview.png"
+    if pagename == "index":
+        meta["description"] = "Read an easyconfig, trace the dependency tree and follow an EasyBuild run from source archives to an installed module."
+    elif not meta.get("description"):
+        title = context.get("title") or pagename.rsplit("/", 1)[-1]
+        title = html.unescape(re.sub("<[^>]*>", "", title))
+        meta["description"] = f"{title}. A chapter from {project}."
+        if doctree is not None:
+            for para in doctree.findall(nodes.paragraph):
+                text = " ".join(para.astext().split())
+                if len(text) >= 45:
+                    if len(text) > 160:
+                        text = text[:157].rsplit(" ", 1)[0] + "..."
+                    meta["description"] = text
+                    break
+    context["meta"] = meta
+
+
 def setup(app):
+    app.connect("html-page-context", _manual_preview, priority=620)
     app.connect("doctree-resolved", _uncloak_mailto)

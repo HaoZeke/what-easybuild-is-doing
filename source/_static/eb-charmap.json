@@ -93,11 +93,11 @@
       "to": "_leftbracket_"
     },
     {
-      "from": "'",
+      "from": "\\'",
       "to": "_apostrophe_"
     },
     {
-      "from": "\\",
+      "from": "\\\\",
       "to": "_backslash_"
     },
     {

@@ -14,6 +14,7 @@
    glossary
    keypoints
    exercises
+   playground
    papers
    colophon
    afterword-when-easybuild-is-the-wrong-tool
