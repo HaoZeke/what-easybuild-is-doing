@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">EasyBuild</title>
+  <desc id="desc">Read an easyconfig, trace the dependency tree and follow an EasyBuild run from source archives to an installed module.</desc>
+  <rect width="1200" height="630" fill="#132137"/>
+  <path d="M712 0h488v630H712z" fill="#93e5e4"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#faf7ed">
+    <text x="62" y="90" fill="#93e5e4" font-size="22" font-weight="bold" letter-spacing="4">AN INTERACTIVE BOOK</text>
+    <text x="56" y="285" font-weight="bold" font-size="96" letter-spacing="-3">EasyBuild</text>
+    <text x="61" y="407" font-size="35">The file, the tree,</text>
+    <text x="61" y="455" font-size="35">and the run</text>
+    <path d="M62 533h585" stroke="#6b7889"/>
+    <text x="62" y="579" font-family="DejaVu Sans Mono, monospace" font-size="20" fill="#93e5e4">hpceb.rgoswami.me</text>
+  </g>
+  <g transform="translate(780 140)">
+    <path d="M175 12L82 116" stroke="#132137" stroke-width="7" fill="none"/>
+    <path d="M82 116L23 229" stroke="#132137" stroke-width="7" fill="none"/>
+    <circle cx="175" cy="12" r="25" fill="#132137"/>
+    <circle cx="175" cy="12" r="14" fill="#fffbef"/>
+    <circle cx="82" cy="116" r="25" fill="#132137"/>
+    <circle cx="82" cy="116" r="14" fill="#fffbef"/>
+    <circle cx="23" cy="229" r="25" fill="#132137"/>
+    <circle cx="23" cy="229" r="14" fill="#fffbef"/>
+    <path d="M175 12L258 116" stroke="#132137" stroke-width="7" fill="none"/>
+    <path d="M258 116L327 229" stroke="#132137" stroke-width="7" fill="none"/>
+    <circle cx="175" cy="12" r="25" fill="#132137"/>
+    <circle cx="175" cy="12" r="14" fill="#fffbef"/>
+    <circle cx="258" cy="116" r="25" fill="#132137"/>
+    <circle cx="258" cy="116" r="14" fill="#fffbef"/>
+    <circle cx="327" cy="229" r="25" fill="#132137"/>
+    <circle cx="327" cy="229" r="14" fill="#fffbef"/>
+    <path d="M82 116L175 229" stroke="#132137" stroke-width="7" fill="none"/>
+    <path d="M175 229L175 336" stroke="#132137" stroke-width="7" fill="none"/>
+    <circle cx="82" cy="116" r="25" fill="#132137"/>
+    <circle cx="82" cy="116" r="14" fill="#fffbef"/>
+    <circle cx="175" cy="229" r="25" fill="#132137"/>
+    <circle cx="175" cy="229" r="14" fill="#fffbef"/>
+    <circle cx="175" cy="336" r="25" fill="#132137"/>
+    <circle cx="175" cy="336" r="14" fill="#fffbef"/>
+    <path d="M258 116L175 229" stroke="#132137" stroke-width="7" fill="none"/>
+    <circle cx="258" cy="116" r="25" fill="#132137"/>
+    <circle cx="258" cy="116" r="14" fill="#fffbef"/>
+    <circle cx="175" cy="229" r="25" fill="#132137"/>
+    <circle cx="175" cy="229" r="14" fill="#fffbef"/>
+
+  </g>
+</svg>
