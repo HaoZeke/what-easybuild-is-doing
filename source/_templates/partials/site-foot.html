@@ -46,6 +46,25 @@
           >
         </span>
 
+        {# Turns the count of visits off for this visitor. The script of Antics writes the
+           words and shows the button. #}
+        <button
+          type="button"
+          data-antics-switch
+          hidden
+          style="
+            min-height: 2rem;
+            padding: 0 0.15rem;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-decoration: underline dashed 1px;
+            text-underline-offset: 0.3em;
+            cursor: pointer;
+          "
+        ></button>
+
         {# TurtleTech #}
         <span style="display: inline-flex; align-items: center; gap: 0.3em">
           <span>provided by</span>

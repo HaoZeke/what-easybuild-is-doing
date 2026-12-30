@@ -1117,6 +1117,14 @@ article.yue .eb-detail {
   font-size: 1.15rem !important;
 }
 
+/* On a narrow screen the Notes and Ask buttons sit in the lower corners.
+   The footer ends above them, so that no link lies under a button. */
+@media (max-width: 640px) {
+  .sy-foot-inner {
+    padding-bottom: 2.5rem;
+  }
+}
+
 article.yue a.headerlink {
   visibility: hidden;
 }
