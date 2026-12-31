@@ -32,9 +32,11 @@
     document.addEventListener("DOMContentLoaded", function () {
       labelSearch();
       skipLink();
+      permalinkNames();
     });
   } else {
     labelSearch();
     skipLink();
+    permalinkNames();
   }
 })();

@@ -19,6 +19,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build Vangrail WebAssembly kernel
+        run: |
+          rustup target add wasm32-unknown-unknown
+          bash scripts/build-vangrail.sh
+          node scripts/test-vangrail-kernel.js
       - uses: prefix-dev/setup-pixi@19eac09b398e3d0c747adc7921926a6d802df4da # v0.8.8
         with:
           environments: docs
@@ -29,7 +34,12 @@ jobs:
           pixi run -e docs html
           test -s build/html/index.html
           test -s build/html/sitemap.xml
+          test -s build/html/robots.txt
+          test -s build/html/llms.txt
           test -s build/html/_static/preview.png
+          test -s build/html/_static/vangrail-kernel.js
+          test -s build/html/_static/vangrail_kernel.wasm
+          test -s build/html/_static/eb-ask-pack.json
       - uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

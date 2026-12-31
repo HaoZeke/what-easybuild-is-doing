@@ -1,72 +1,85 @@
-# EasyBuild: the file, the tree, and the run
+# EasyBuild book
 
-An interactive book about what EasyBuild actually does, for people who
-can read code and have not installed EasyBuild.
+An interactive book describing EasyBuild internals for readers who read code
+and have not installed EasyBuild.
 
-EasyBuild has good reference documentation and a hands-on workshop
-series. Between them they will get you to a working install. Neither
-explains why an easyconfig is a Python file, why a toolchain is a
-hierarchy rather than a name, or why the version beside a dependency is
-not a minimum. This is the book for those.
+EasyBuild maintains reference documentation and a workshop series that lead to
+a working installation. Those guides leave open why an easyconfig uses Python
+syntax, why a toolchain forms a hierarchy rather than a flat label, and why a
+dependency version pins an exact build target. Every chapter here answers those
+structural questions.
 
-The samples run in the browser. They apply tables exported from
-[eb-stack](https://eb-stack.rgoswami.me) at book-build time: the
-easyblock encoding, the template constants, and the foss hierarchies.
-eb-stack itself is an updater and generator. It ingests foreign and
-EasyBuild recipes, Resolvo-solves a profile, emits a conventional
-`.eb`, and a campaign then runs that file through real EasyBuild.
-Nothing on these pages compiles software. Steps that need a compiler
-ship as recordings of real runs.
+The browser samples execute tables exported from
+[eb-stack](https://eb-stack.rgoswami.me) when the book compiles: easyblock name
+encoding, template constants, and Free and Open Source Software (`foss`)
+toolchain hierarchies. The `eb-stack` engine reads foreign and EasyBuild
+recipes, resolves dependency graphs with Resolvo, writes standard `.eb` files,
+and runs campaigns through EasyBuild. Interactive pages avoid compiling C or
+Fortran in the browser; compiler runs appear as recorded transcripts.
 
 ## Status
 
-First draft: four chapters, front-loaded on purpose.
+Four chapters open the draft with live exercises up front.
 
-The in-page engine is a table-backed stand-in, not eb-stack and not
-EasyBuild. `parse`, `template`, `easyblock`, `hierarchy`, `modname`,
-`solve`, `lint`, and `emit` are live. Press Escape on any page for a
-playground. The crate does not compile for `wasm32` yet (`ureq` and
-`fs2`); when it does, the page already has a drop-in contract.
+The in-page engine runs as a table-backed interpreter covering `parse`,
+`template`, `easyblock`, `hierarchy`, `modname`, `solve`, `lint`, and `emit`.
+Press Escape on any page to open the playground. Native `eb-stack` crates depend
+on `ureq` and `fs2`, while the browser pages keep a drop-in contract ready for a
+future `wasm32` build.
 
 ## Build
 
-Nothing here compiles, but the build requires Emacs and Sphinx, so it runs
-in a pixi environment rather than against whatever is on `PATH`.
+Book builds require Emacs and Sphinx inside a `pixi` environment rather than
+system packages on `PATH`.
 
 ```sh
 pixi run -e docs all
 ```
 
-That runs three builders from one source, which is the whole reason
-this book is built with Sphinx:
+One command builds all three outputs from the same Org source:
 
 | Task | Output | Widgets |
 |---|---|---|
 | `pixi run -e docs html` | `build/html`, page per chapter | live |
 | `pixi run -e docs singlehtml` | `build/singlehtml`, one page | live |
-| `pixi run -e docs epub` | `build/epub` | absent, code only |
+| `pixi run -e docs epub` | `build/epub` | code listings only |
 
-`pixi run -e docs mkrst` alone runs the org export and
-`pixi run -e docs charmap` alone re-exports the encoding table;
-`pixi run -e docs clean` removes the generated `.rst` and `build/`.
+Run `pixi run -e docs mkrst` for Org export, `pixi run -e docs engine-data` to
+refresh the exported tables, and `pixi run -e docs clean` to remove generated
+`.rst` files and `build/`.
 
-The `charmap` step needs the `eb-stack` binary. Set `EB_STACK` to it when
-it is not on `PATH`, which is the normal case on a build host where the
-engine was compiled rather than installed.
+Table refresh calls `eb-stack`. Set `EB_STACK` to the binary path when the
+binary sits outside `PATH`.
+
+### Browser scoring kernel
+
+`scripts/build-vangrail.sh` compiles `scripts/vangrail_kernel.rs` into
+`source/_static/vangrail_kernel.wasm` with remapped paths and stripped symbols,
+and `node scripts/test-vangrail-kernel.js` verifies bucket and score parity
+against the Vangrail rules.
+
+### Updating the search index
+
+`pixi run -e docs ask-ingest` fetches the Git remotes in
+`source/ask-sources.toml` into the gitignored cache named by `.ask-cache`. Pass
+`--offline` to reuse existing clones. The HTML build combines external passages
+with book chapters, and `pixi run -e docs python scripts/merge_ask_pack.py`
+refreshes an existing HTML search pack while preserving full-chapter word
+counts.
 
 ## Layout
 
 ```
-orgmode/            the book. org-mode, and the only place prose is edited
-export.el           orgmode/ -> source/*.rst, via Emacs batch + ox-rst
-source/conf.py      Sphinx config for all three builders
-source/_ext/        the `eb` directive, which mounts a widget
-source/_static/     widget CSS and the mount script
-source/*.rst        generated, not committed
+orgmode/            book prose in Org format (the sole editable source)
+export.el           Emacs batch export from orgmode/ to source/*.rst
+source/conf.py      Sphinx configuration for HTML, single-HTML, and EPUB
+source/_ext/        Sphinx extensions for widgets, knowls, lessons, and Ask
+source/_static/     stylesheets, browser scripts, diagrams, and exported tables
+source/*.rst        generated files, excluded from version control
 ```
 
-Prose is written in org and never in the generated `.rst`. The custom
-`eb` block carries the widgets:
+Authors edit Org files under `orgmode/` and leave generated `.rst` files
+untouched. Custom `eb` blocks mount widgets:
 
 ```org
 #+begin_src easyconfig :widget parse
@@ -75,28 +88,23 @@ version = '1.3.1'
 #+end_src
 ```
 
-A src block rather than a special block, because a special block's
-contents get org markup treatment: `source_urls` comes out as a
-subscript.
+Widget definitions use `src` blocks rather than special blocks so Org markup
+leaves characters such as `_` in `source_urls` verbatim. Each `:widget` value
+names a registered widget in `source/_ext/eb_widget.py`, so typos fail the
+build.
 
-`:widget` must name one of the widgets in `source/_ext/eb_widget.py`, so
-a typo fails the build rather than rendering an inert box.
+## Why Sphinx builds all three formats
 
-## Why Sphinx
+Sphinx provides native HTML, single-HTML, and Electronic Publication (EPUB)
+builders, pairs cleanly with the existing Org-to-reStructuredText export
+pipeline, and mounts interactive widgets through plain `div` directives without
+a frontend framework.
 
-Because it is the only generator whose builders cover all three
-renderings natively, because the org-to-RST step was already a working
-pipeline in eb-stack rather than a plan, and because the interactive
-part is a directive that emits a `div`, not a framework.
-
-The Pyodide-based interactive Sphinx extensions, `jupyterlite-sphinx`
-and `sphinx-thebe`, are deliberately unused: both exist to give a page a
-Python kernel, tens of megabytes of runtime, and the engine here is a
-small Rust module that needs none of it.
-
-The design, including the generator survey it came out of, is written
-up privately; the short version is in this section.
+Sphinx avoids heavy Python runtimes such as `jupyterlite-sphinx` and
+`sphinx-thebe` since the browser engine uses compact JavaScript and WebAssembly
+modules.
 
 ## License
 
-Prose CC BY 4.0, code MIT.
+Prose carries the Creative Commons Attribution 4.0 International license; code
+carries the Massachusetts Institute of Technology (MIT) license.
