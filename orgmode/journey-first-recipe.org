@@ -19,7 +19,7 @@
 #+end_export
 
 Read a file as EasyBuild does.
-Then the four mechanisms that everything else rests on.
+Then the four mechanisms that support everything else.
 
 - [[file:00-tutorial-read-an-easyconfig.org][Read an easyconfig the way EasyBuild does]]
 - [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]]

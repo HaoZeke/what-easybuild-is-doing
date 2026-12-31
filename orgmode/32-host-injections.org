@@ -52,7 +52,7 @@
 #+end_prerequisites
 EESSI provides a shared software stack.
 A site may have software EESSI does not provide.
-Examples are a closed‑source licence, software not yet on the tree, and software tuned for a specific fabric.
+Examples are a closed-source licence, software not yet on the tree, and software tuned for a specific fabric.
 A webinar on 1 June 2026 by Caspar van Leeuwen and Bob Dröge addresses that situation.
 The official =host_injections= page lists four bullets and a symlink.
 The webinar describes two approaches, two live clusters, and the variables that enable a login session to see both trees.
@@ -94,10 +94,10 @@ That matches the load-time rule for EESSI, somebody else's stack's =EESSI_USER_I
 Both =EESSI_SITE_INSTALL= and =EESSI_CVMFS_INSTALL= are exclusive of =EESSI_USER_INSTALL= and =EESSI_PROJECT_INSTALL=.
 User and project can be set together; site and CVMFS cannot.
 
-The webinar repeats the page‑11 warning, applied to a site prefix: =EESSI-extend= performs native optimisation and installs into a prefix named for the host architecture.
+The webinar repeats the page-11 warning, applied to a site prefix: =EESSI-extend= performs native optimisation and installs into a prefix named for the host architecture.
 The Hábrók zen3 modules remain invisible on a zen4 node until the same =eb= is executed there.
 
-There are two locations where the prefix can reside.
+Two locations can hold the prefix.
 
 *Option 1*, the variant symlink.
 =/cvmfs/software.eessi.io/host_injections= stores the target =$(EESSI_HOST_INJECTIONS:-/opt/eessi)=.
@@ -132,7 +132,7 @@ The build uses the EESSI build bot.
 The same build scripts from =software-layer-scripts= are used.
 The "what we need" slide adds a site Stratum-0 and, in production, Stratum-1 servers and proxies.
 One bot instance per cluster builds natively.
-An S3‑compatible bucket is required.
+An S3-compatible bucket is required.
 A GitHub repository whose easystack path is this file:
 #+begin_example
 easystacks/<site_cvmfs_repo>/<EESSI_VERSION>/eessi-<EESSI_VERSION>-eb-<eb_version>-<anything>.yml
@@ -163,11 +163,11 @@ An easystack is the list the bot will build.
 The scripts include the =--rebuild= option.
 Removal is a Stratum-0 transaction and an Lmod cache rebuild; a bot comment cannot do it.
 * Drivers, CUDA and an ABI-compatible MPI
-Three items are added *into* the injection tree by a site, even if the remaining site stack resides in the prefix recommended by Approach 1.
+Three items are added *into* the injection tree by a site, even if the remaining site stack resides in the prefix recommended by Approach 1.
 The runtime includes *NVIDIA drivers*.
 The driver is bound to the host kernel.
 It cannot be distributed in the repository.
-For EESSI 2025.06 and later the compatibility‑layer linker searches.
+For EESSI 2025.06 and later the compatibility-layer linker searches.
 #+begin_example
 /cvmfs/software.eessi.io/versions/<ver>/compat/<os>/<arch>/lib/nvidia
 #+end_example
@@ -191,7 +191,7 @@ The official GPU page states that "ROCm support is not yet available".
 The live 2025.06 catalogs already include =gfx*= trees.
 The page represents the missing component.
 *A full CUDA SDK*, compile time.
-The CUDA and cuDNN packages in the repository are runtime‑only; the EULA prohibits redistribution of =nvcc=.
+The CUDA and cuDNN packages in the repository are runtime-only; the EULA prohibits redistribution of =nvcc=.
 =install_cuda_and_libraries.sh= installs the missing components into the injection tree via EasyBuild, restoring symlinks such as
 #+begin_example
 .../software/CUDA/12.1.1/bin/nvcc ->
@@ -201,7 +201,7 @@ The installer account is not root.
 EasyBuild runs as non-root unless =EASYBUILD_ALLOW_USE_AS_ROOT_AND_ACCEPT_CONSEQUENCES= is set.
 The GPU page recommends changing ownership of the injection directory.
 *Site MPI.* EESSI's OpenMPI does not know a site fabric.
-An ABI‑compatible replacement is placed where the RPATH of the EESSI binaries already points.
+An ABI-compatible replacement is placed where the RPATH of the EESSI binaries already points.
 The Slingshot-11 write-up places OpenMPI 5.x for 2023.06 on Grace:
 #+begin_example
 /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/aarch64/nvidia/grace/rpath_overrides/OpenMPI/system/lib
@@ -209,7 +209,7 @@ The Slingshot-11 write-up places OpenMPI 5.x for 2023.06 on Grace:
 The EESSI GROMACS and the EESSI OSU benchmarks retain their module names.
 The libraries they resolve at runtime are those provided by the site.
 No package above MPI is rebuilt.
-That is true only if the replacement is ABI‑compatible with the EESSI OpenMPI that the rest of the tree was linked against.
+That is true only if the replacement is ABI-compatible with the EESSI OpenMPI that the rest of the tree was linked against.
 Lmod hooks constitute the other half of fabric tuning: environment variables at load time rather than a replaced =.so=.
 EESSI's =SitePackage.lua= searches for two additional files under =host_injections=:.
 #+begin_example
@@ -243,7 +243,7 @@ They enable coexistence with a second, incompatible site stack.
 Licensed software that only some users may run is identified as a poor fit for a site CVMFS repository.
 The setting =CVMFS_CLAIM_OWNERSHIP=no= preserves ownership.
 A container can override it, so ownership is not a security boundary.
-The webinar proposes keeping those installations on the shared filesystem of Approach 1.
+The webinar proposes keeping those installations on the shared filesystem of Approach 1.
 #+ATTR_EB: :id EB-Site-1 :title Which prefix, which variable
 #+begin_exercise
 Four requests. For each, name the approach, the variable that has
@@ -302,7 +302,7 @@ Users switched to =EESSI/2025.06=.
 CUDA applications fail to locate =libcuda.so=.
 Identify the cause of the success on 2023.06 and the failure on 2025.06.
 Identify the addition to the CernVM-FS config.
-Identify the component that is re‑run.
+Identify the component that is re-run.
 Determine the number of injection trees for two GPU partitions with drivers in different directories.
 Determine the location where the difference is expressed.
 #+begin_solution

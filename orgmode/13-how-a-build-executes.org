@@ -148,7 +148,7 @@ Each of the four building steps has a corresponding pair.
 The step referenced in the error is the one whose =pre= and plain options must be examined.
 =$EBROOTHDF5= in that example is the one to examine.
 It originates from the HDF5 module loaded during =prepare=.
-Pointing a configure script at a dependency via this variable instead of using a hard‑coded path follows the convention.
+Pointing a configure script at a dependency via this variable instead of using a hard-coded path follows the convention.
 Those variables are provided by the modulefile.
 A module exports its modulefile.
 * Where the work happens

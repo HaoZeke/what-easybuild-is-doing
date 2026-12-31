@@ -47,14 +47,14 @@
  Stratum-0 transaction, not a =cp= into =/cvmfs=.
 #+end_prerequisites
 All installations in =software.eessi.io= were constructed by the EESSI build-and-deploy bot.
-The 22 June 2026 Happy Hour reports roughly 30 000 installations, dating from autumn 2023.
+The 22 June 2026 Happy Hour reports roughly 30,000 installations, dating from autumn 2023.
 Contributors are not required to have an account on each CPU target.
 A pull request to [[https://github.com/EESSI/software-layer][EESSI/software-layer]] together with a comment is the complete interface.
 The procedure is described as *semi-automatic*.
-The term is load‑bearing.
+The distinction is exact.
 The 1 December 2025 design session enumerated ten goals on slides 3 and 4.
 Goal 4 reads "Avoid wasting scarce build resources".
-The quoted human‑trigger sentence represents the *Build/Deploy/Ingest Strategy* decision (PDF page 12).
+The quoted human-trigger sentence comes from the *Build/Deploy/Ingest Strategy* decision (PDF page 12).
 The sentence is not a numbered goal.
 The quoted text states "as much as possible automatic but human involvement required to trigger certain actions (build, transfer, ingest)".
 A comment initiates a build.
@@ -71,7 +71,7 @@ Caspar van Leeuwen's 1 June 2026 webinar opens with a site.
 Three processes match those run by EESSI.
 *Smee* provides webhook relay.
 GitHub cannot reach a login node.
-=smee.io= (or site‑hosted smee) channel provides webhook URL for GitHub App.
+=smee.io= (or site-hosted smee) channel provides webhook URL for GitHub App.
 Smee client on login node forwards events to =127.0.0.1:3000=.
 #+begin_example
 apptainer run docker://ghcr.io/eessi/smee-client:latest --url http://smee.example/CHANNEL
@@ -105,7 +105,7 @@ bot: build for:arch=x86_64/amd/zen4
 A zen4 node is allocated *and* =/cvmfs/software.eessi.io/versions/<ver>/software/linux/x86_64/amd/zen4= is written to.
 When =on:= is omitted, it is equivalent to =for:=.
 The outcome is a native build.
-A GPU build can run on a CPU‑only node:
+A GPU build can run on a CPU-only node:
 #+begin_example
 bot: build on:arch=x86_64/amd/zen2 for:arch=x86_64/amd/zen2,accel=nvidia/cc80
 #+end_example
@@ -114,9 +114,9 @@ The bot writes =for:= into =cfg/job.cfg=.
 The build scripts use that value as the installation path.
 The scripts do *not* set EasyBuild's =optarch= from it.
 =optarch= stays native to the allocated node.
-A =for:arch=x86_64/amd/zen4= job that ran on zen2 would write zen4‑labelled binaries compiled for zen2.
+A =for:arch=x86_64/amd/zen4= job that ran on zen2 would write zen4-labelled binaries compiled for zen2.
 The filter is there to stop that, not to implement a cross compiler.
-Filters are space‑separated with no space after the colon.
+Filters are space-separated with no space after the colon.
 Partial matching applies to =on:= (against the instance's configured node types).
 Partial matching does *not* apply to =for:=.
 
@@ -128,12 +128,12 @@ Partial matching does *not* apply to =for:=.
 | ~for:architecture=...,accelerator=...~ | ~for:arch=...,accel=...~ | which prefix is written |
 
 A node type that the instance config declares as having a GPU is allocated only when =accel== is also passed.
-Otherwise =on:arch=x86_64/amd/zen4= would land on a GPU zen4 node when a CPU‑only zen4 node was the intent.
+Otherwise =on:arch=x86_64/amd/zen4= would land on a GPU zen4 node when a CPU-only zen4 node was the intent.
 Several instructions may share one comment, one per line.
 A first build usually targets one architecture, and the full matrix comes later.
-The building‑software page says so.
-Permission to comment =bot: build= is a configured allow‑list.
-Permission to deploy is also a configured allow‑list.
+The building-software page says so.
+Permission to comment =bot: build= is a configured allow-list.
+Permission to deploy is also a configured allow-list.
 #+ATTR_EB: :id EB-Bot-1 :title What this comment starts
 #+begin_exercise
 A maintainer posts this on a software-layer pull request:
@@ -144,7 +144,7 @@ bot: build repo:eessi.io-2025.06-software on:arch=zen4 for:arch=x86_64/amd/zen4,
 The acting instance and the outcome for each other instance must be identified.
 The allocated node type and the written prefix must be determined.
 =on:arch=zen4= is legal while =for:arch=zen4= is not.
-A job starts only when the same comment lacks =accel== on a site with a GPU‑only zen4 node type.
+A job starts only when the same comment lacks =accel== on a site with a GPU-only zen4 node type.
 #+begin_solution
 1. Only the instance whose configured name starts with =aws=. The
  others filter the instruction out. That is the whole point of
@@ -211,7 +211,7 @@ A cron job on the CernVM-FS Stratum-0 creates a pull request in the private =EES
 Merging that pull request performs the ingest.
 Tarballs that should not be included remain undeleted; their =TaskState= changes from =APPROVED= to =REJECTED=.
 The CI for the =software-layer= pull request starts with a red status.
-Re‑executing the workflow after ingest changes the status to green and merges the pull request.
+Re-executing the workflow after ingest changes the status to green and merges the pull request.
 Sites that follow Caspar's webinar omit =staging_bundles=.
 A script on the site Stratum-0 lists the bucket, downloads objects, optionally verifies a signature, calls =filesystem-layer/scripts/ingest-tarball.sh=, updates Lmod caches, and moves the tarball for single ingestion.
 The demo concludes with =module load Biopython/1.86-gfbf-2025b= resolving under =/cvmfs/software.caspar.nl/versions/2025.06/...= while =python= continues to be provided by =software.eessi.io=.

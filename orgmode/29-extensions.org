@@ -80,11 +80,11 @@ exts_list = [
 The plan receives no warning.
 =eb -x= displays the difference prior to building.
 The merge operation is a shallow =dict.update=.
-When a collision occurs, the per‑extension dictionary prevails.
+When a collision occurs, the per-extension dictionary prevails.
 A conflicting *list* is substituted instead of extended.
-This causes a per‑extension =source_urls= to overwrite the default rather than augment it.
+This causes a per-extension =source_urls= to overwrite the default rather than augment it.
 * Two kinds of option, and only one of them is checked
-The third element's options are split into two groups with different behavior.
+The third element's options are split into two groups with different behaviour.
 Identifying the groups clarifies most surprises.
 *Read directly by the extensions machinery.* These are not easyconfig parameters; they are keys the framework searches for in the options dict.
 #+ATTR_EB: :id ext-option-keys :title The options read straight out of an extension's dict :kind reference
@@ -109,7 +109,7 @@ Verified against EasyBuild 5.3.1 as installed, in
 
 One key that looks like it belongs here and does not: =extract_cmd= at the
 top level of the options dict is inert. It is only read from inside a
-=sources= dict entry, so a top-level one is silently ignored.
+=sources= dict entry, so a top-level one is ignored without warning.
 #+end_detail
 *All other items that qualify as an easyconfig parameter.* Any additional key is copied into the extension's own configuration.
 The loop performing this also processes the remaining items.
@@ -146,7 +146,7 @@ restore_options = (
 =exts_filter= is a pair =(command, input)=.
 Each half is a template resolved per extension with =%(ext_name)s=, =%(ext_version)s= and =%(src)s=.
 
-Anything that is not a two‑element list or tuple is refused.
+Anything that is not a two-element list or tuple is refused.
 The error message is =exts_filter should be a list or tuple of ("command","input")=.
 
 The framework runs =exts_filter= for two different purposes.
@@ -156,7 +156,7 @@ The framework runs =exts_filter= for two different purposes.
 =EasyBlock.skip_extensions= builds one command per extension.
 It runs them sequentially or in parallel to decide which entries can be left alone.
 
-This makes a resumed bundle cheap instead of a re‑run.
+That skip check makes a resumed bundle cheap instead of a re-run.
 
 *After installing each extension, as its sanity check.*
 
@@ -171,7 +171,7 @@ Two results follow from it being a single mechanism.
 An extension whose =modulename= is =False= produces *no* commands.
 No check runs before and no check runs after.
 
-This provides an escape hatch for an extension whose importable name does not exist.
+Setting =modulename= to =False= provides an escape hatch for an extension whose importable name does not exist.
 
 =get_modulenames= can return more than one name.
 An extension providing three importable modules gets three commands.

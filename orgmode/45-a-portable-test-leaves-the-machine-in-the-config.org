@@ -113,7 +113,7 @@ It is the correct result.
 =required_mem_per_node= follows the same concept as a residual in [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, not a recipe]].
 The test defines a requirement.
 The framework compares the requirement to the partition.
-A mismatch results in a skip rather than a job that OOM‑kills the node.
+A mismatch results in a skip rather than a job that OOM-kills the node.
 * The configuration is now the only machine file
 =processor.num_cpus= and =features= values are provided by the configuration file and read by these hooks.
 A site that omits them produces tests that cannot compute a task count.

@@ -156,9 +156,9 @@ Disk resources are consolidated.
 Software, sources and build directories reside under a single prefix within a home directory that has a quota.
 Set =sourcepath= to a shared download cache when available; clean the build directory.
 Time is a factor.
-From‑source is [[file:afterword-when-easybuild-is-the-wrong-tool.org][the afterword]]'s trade; costs do not decrease.
+From-source is [[file:afterword-when-easybuild-is-the-wrong-tool.org][the afterword]]'s trade; costs do not decrease.
 Duplication occurs when =MODULEPATH= is incorrect.
-Removing the site's modules forces building every dependency; a twenty‑minute job becomes an overnight task.
+Removing the site's modules forces building every dependency; a twenty-minute job becomes an overnight task.
 Support is also affected.
 A module located in the prefix belongs to the user.
 If it breaks after a system change, no one else will notice.

@@ -104,7 +104,7 @@ A maintainer approved the pull request.
 The author did not merge their own change.
 The third condition is present.
 Upstream CI parses each easyconfig.
-Upstream CI style‑checks each easyconfig.
+Upstream CI style-checks each easyconfig.
 Upstream CI verifies that checksums are present.
 Upstream CI checks for an easyconfig for every dependency.
 Upstream CI checks that no dependency graph contains a version conflict.

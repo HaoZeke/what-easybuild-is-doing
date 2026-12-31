@@ -40,7 +40,7 @@
  This part is the fourth kind, written out.
 #+end_prerequisites
 The file is a regression test.
-It contains twenty‑two lines.
+It contains twenty-two lines.
 STREAM is [[cite:mccalpinMemoryBandwidth1995][McCalpin 1995]]: Copy, Scale, Add, Triad.
 The binary prints a checksum line when the arrays match.
 Both CSCS's webinar and the official tutorial begin with it.
@@ -114,8 +114,7 @@ reframe -c stream/stream_runonly.py -l
 #+ATTR_EB: :id EB-ReFrame-39-1 :title What decides a pass
 #+begin_exercise
 The STREAM binary is replaced by one that exits 0 and prints only
-=Copy: 19000.0=. The sanity function is unchanged. Does the test
-pass? Which phase fails, and why is the exit code not the answer?
+=Copy: 19000.0=. The sanity function is unchanged. Determine whether the test passes, which phase fails, and why the exit code alone is insufficient.
 #+begin_solution
 It fails in the sanity phase. =assert_found= looks for
 =Solution Validates= in =stdout= and does not find it. The exit code

@@ -26,7 +26,7 @@
 1. Say what a hook is and when it runs.
 2. Say what condition a hook puts on An easyconfig is Python's way of reading a
  failure.
-3. Spot the one-line hook bug that silently discards an easyconfig's own
+3. Spot the one-line hook bug that discards an easyconfig's own
  parameter.
 #+end_objectives
 Each preceding page read an easyconfig and derived reasoning from it.
@@ -173,7 +173,7 @@ Determining this requires reading a short Python file and its guards.
 Two rules follow.
 The second is problematic.
 A hook is invoked for each easyconfig.
-Its guards are integral to its behavior as its body.
+Its guards are as integral to its behaviour as its body.
 Assigning a list parameter overwrites the existing value.
 =ec['postinstallcmds'] = [...] = discards any declaration from the easyconfig without diagnostic output. The effect remains hidden until =postinstallcmds= is added to a package on which the hook runs.
 Append.

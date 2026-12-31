@@ -47,7 +47,7 @@ Each sample on this page is a listing. In a browser with JavaScript it is
 also editable on the page. A print or EPUB copy is the listing only.
 * Step 1: what the file says, and what it means
 A real easyconfig is provided.
-The easyconfig installs a browser‑based VS Code on a supercomputer.
+The easyconfig installs a browser-based VS Code on a supercomputer.
 The easyconfig should be read first.
 The answer underneath it should be read next.
 #+begin_src easyconfig :widget parse :hydrate load

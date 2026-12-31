@@ -76,7 +76,7 @@ It is a default.
 An entry in =exts_list= can override it with its own =easyblock= key.
 An easyconfig, written in Python, also states that EasyBuild does not guess.
 The two parameters that could soften that rule both default to true.
-There was one exception, named and then set aside.
+One exception appeared, named and then set aside.
 #+begin_quote
 The one caller that does pass false is the *extensions* machinery,
 where falling through to a generic extension handler is the right
@@ -147,11 +147,11 @@ It has an unusual shape.
 A pair is composed of a command and the standard input supplied to it.
 The check for =directlabels= invokes R and requests it to load the library.
 The Python equivalent is =("python -c 'import %(ext_name)s'", '')=, with an empty second element.
-It is the strong kind of check described in What "installed" means, executed rather than existence‑tested.
+It is the strong kind of check described in What "installed" means, executed rather than existence-tested.
 A bundle obtains it for every extension at once.
 Two hundred extensions cause two hundred loads, each a real verification.
 Every entry includes its own =checksums=, which is [[file:07-a-checksum-is-a-claim-about-bytes.org][A checksum is a claim about bytes]] two hundred times over.
-Each extension possesses its own bytes, its own source URL, and its own chance for a checksum that is right about the wrong artifact.
+Each extension possesses its own bytes, its own source URL, and its own chance for a checksum that is right about the wrong artefact.
 * What that costs, and why it matters when reading a failure
 Each bundle contains one module and hundreds of builds.
 The implications are practical.
@@ -184,7 +184,7 @@ Attempts to retrieve the bundle's own version fail.
 When a bundle fails, the failure appears in a single entry.
 Inspect that entry along with the defaults defined above it.
 The next page discusses hooks.
-Hooks are the supported way to modify EasyBuild behavior without editing an easyconfig.
+Hooks are the supported way to modify EasyBuild behaviour without editing an easyconfig.
 #+begin_export rst
 .. figure:: _static/diagrams/08-generation-pairs.svg
    :alt: toolchain plus arch yields an install prefix

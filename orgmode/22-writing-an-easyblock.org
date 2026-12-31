@@ -42,7 +42,7 @@ An easyblock is Python code executed by EasyBuild.
 The most powerful element in this book is an easyblock.
 The element most frequently used prematurely is an easyblock.
 * The decision, before the code
-EasyBuild 5.3.1 provides 82 generic easyblock classes across 47 modules and 282 software‑specific classes.
+EasyBuild 5.3.1 provides 82 generic easyblock classes across 47 modules and 282 software-specific classes.
 The generic classes exist.
 Three questions are posed in sequence.
 The first two normally resolve the issue.
@@ -163,7 +163,7 @@ Try an easyblock without installing into EasyBuild.
 #+begin_example
 eb example-1.0.eb --include-easyblocks=~/myeb/*.py,~/myeb/generic/*.py
 #+end_example
-=--include-easyblocks= accepts a comma‑separated list of paths.
+=--include-easyblocks= accepts a comma-separated list of paths.
 Paths may be absolute, relative, or globbed.
 It expects generic easyblocks in a subdirectory named =generic=.
 

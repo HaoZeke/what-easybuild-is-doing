@@ -77,7 +77,7 @@ The task took one day.
 $ readlink -f /sw/arch
 /sw/arch/AMD-ZEN2
 #+end_src
-Login nodes run AMD‑ZEN2, one of the two correct architectures.
+Login nodes run AMD-ZEN2, one of the two correct architectures.
 Every check from a login node reported a working module, while a check on a GPU node reported a broken module with the same name.
 The problem was declared fixed on that basis.
 It was not fixed.
@@ -86,9 +86,9 @@ The second mistake, subtler and worth spelling out, follows.
 Pointing directly at the H100 tree with an absolute =/gpfs/.../AMD-ZEN4-H100/...= path does not rescue the test.
 Modulepath entries still resolve against *the node underfoot*.
 =ldd= on the H100 binary, run from a login node, resolves cuSPARSE out of the ZEN2 tree and reports zero missing libraries.
-A correct‑looking =ldd= on the wrong node is not weak evidence.
+A correct-looking =ldd= on the wrong node is not weak evidence.
 It is evidence for a different question.
-The rule that came out of it: *anything about library resolution on a heterogeneous system has to be measured on the architecture it will run on.* A login node is not a stand‑in.
+The rule that came out of it: *anything about library resolution on a heterogeneous system has to be measured on the architecture it will run on.* A login node is not a stand-in.
 [[file:06-what-installed-means.org][What "installed" means]] states that as a caution.
 [[file:12-eb-stack-updater-and-generator.org][eb-stack ports a recipe and bumps one]]'s claim ladder turns it into a refusal.
 * The check that was switched off
@@ -158,7 +158,7 @@ job. You have not yet looked at anything.
 
 #+begin_solution
 The first case and the second, and they are different faults with the
-same shape. The first is a genuinely per-architecture install: the tree
+same shape. The first is a true per-architecture install: the tree
 under =/sw/arch= differs, and the module is broken on one architecture
 and fine on another. The second is a measurement error: the install may
 be uniformly broken and your check resolved against the wrong tree.

@@ -55,9 +55,9 @@ The compile stage is omitted.
 The environment is not the object under test.
 The object under test is a module specified in =self.modules=.
 EESSI's suite consists almost entirely of the second kind.
-The software is pre‑built by EasyBuild.
+The software is pre-built by EasyBuild.
 The assessment concerns whether the module can run a known workload on this node.
-CSCS's suite includes both system‑health tests that compile STREAM and OSU and application tests that load a module.
+CSCS's suite includes both system-health tests that compile STREAM and OSU and application tests that load a module.
 A third class, =CompileOnlyRegressionTest=, omits the run stage.
 It is the tool for "does this compiler build that file", not for an installed stack.
 * Sources next to the test
@@ -106,7 +106,7 @@ Those appear as later tests in Software maps to tests.
 They are mapped to the same software.
 The module name is a pin, as described in [[file:03-a-pin-is-for-one-generation.org][A pin is for one generation]].
 =GROMACS/2024.4-foss-2023b= is one installation.
-A test that hard‑codes this name will not encounter =GROMACS/2024.4-foss-2024a=.
+A test that hard-codes this name will not encounter =GROMACS/2024.4-foss-2024a=.
 Parameters multiply the suite's =parameter=.
 A portable test leaves the machine in the config's =find_modules=.
 These illustrate how a suite avoids defining a separate class for each module.

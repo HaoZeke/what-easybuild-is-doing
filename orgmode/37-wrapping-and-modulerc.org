@@ -25,7 +25,7 @@
 #+begin_questions
 - What does a =ModuleRC= easyconfig install, if it installs no
  files?
-- When is a wrapping-dependency the honest answer, and when is it
+- When is a wrapping-dependency the accurate answer, and when is it
  a lie about a pin?
 - What does =-D= print in EasyBuild 5 if =-r= is not also passed?
 #+end_questions
@@ -54,7 +54,7 @@ Many recipes require 1.14.5.
 Rebuilding those recipes is the pin that matches what was built.
 An alternative approach uses wrapping.
 Wrapping resides *outside* the requesting recipe.
-* ModuleRC writes a.modulerc and nothing else
+* ModuleRC writes only a .modulerc
 The generic =ModuleRC= easyblock inherits from =EasyBlock=.
 The configure, build and install steps are empty.
 It writes a software-specific =.modulerc=.
@@ -65,7 +65,7 @@ HDF5 1.14.6 loads when the site declares the newer module as a compatible replac
 The extra parameter is =check_version=, default =True=; the requested version must be a *prefix* of the dependency version.
 Version 1.14.5 may wrap 1.14.5.1.
 Version 1.14.5 may not wrap 1.15.0 under the default check.
-This does not create a range in the asking recipe.
+That wrap creates no range in the asking recipe.
 The asking recipe still names 1.14.5.
 The site's module tree responds with a different module.
 The robot resolving a *build* still looks for an easyconfig of the pinned version unless wrapping-dependencies is also configured for the build.
@@ -77,7 +77,7 @@ The same mechanism can be used to misrepresent compatibility when version 1.15 i
 The book separates these two facts intentionally.
 An easyconfig author does not specify a version range.
 A site operator may apply a wrap.
-A pin is for one generation's "no operator, no caret, no tilde" refers to the file.
+The rule from "A pin is for one generation" forbidding operators, carets, and tildes governs the file.
 This page addresses the directory tree from which the file is loaded.
 A wrap that causes a *build* to resolve against a different HDF5 than the pinned version is a finding rather than a convenience.
 That binary has not been tested with that module.
@@ -118,18 +118,18 @@ eb GROMACS-2025.2-foss-2025a.eb -D
 #+end_example
 A full resolved plan was obtained.
 In version 5.0 that implication was removed.
-The same command now dry‑runs *the named file only*.
+The same command now dry-runs *the named file only*.
 Dependencies are not walked unless =-r= is also passed:
 #+begin_example
 eb GROMACS-2025.2-foss-2025a.eb -Dr
 #+end_example
 The robot's recordings already use =-r -D=.
-Both letters appear to request recursive operation (=‑r=) and debug output (=‑D=).
-A reader who omits =-r= will not obtain recursive behavior.
-The other dry‑run is =--extended-dry-run= / =-x=.
+Both letters appear to request recursive operation (=-r=) and debug output (=-D=).
+A reader who omits =-r= will not obtain recursive behaviour.
+The other dry-run is =--extended-dry-run= / =-x=.
 It prints the build procedure.
 That printout does not replace =-Dr=.
-The printed procedure may differ from the real run whenever an EasyBlock branches on files that a dry‑run never unpacks.
+The printed procedure may differ from the real run whenever an EasyBlock branches on files that a dry-run never unpacks.
 #+ATTR_EB: :id EB-Dry-1 :title What -D prints
 #+begin_exercise
 EasyBuild 5.4.0, a robot tree that contains the full foss-2025a

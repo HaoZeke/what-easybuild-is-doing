@@ -112,7 +112,7 @@ version = '4.130.0'
 sources = ['code-server-%(version)s-linux-%(mapped_arch)s.tar.gz']
 source_urls = ['https://github.com/coder/code-server/releases/download/v%(version)s/']
 #+end_src
-=%(version)s= is old‑style Python string formatting applied *after* the file runs.
+=%(version)s= is old-style Python string formatting applied *after* the file runs.
 EasyBuild assembles a dictionary from the easyconfig.
 The file stores the literal.
 =%(version)s= works even when =version= is set below =sources=.
@@ -129,7 +129,7 @@ Nothing in the file sets =mapped_arch=.
 On a cluster it resolves anyway.
 It resolves to =amd64= on x86-64.
 It resolves.
-The easyblock provides that behavior.
+The easyblock provides that behaviour.
 The remainder of this page focuses on the easyblock.
 * EasyBuild derives the easyblock from the name, and the derivation is a string transformation
 The easyconfig above lacks installation instructions.
@@ -184,14 +184,14 @@ Use the sample above for the second one rather than doing it in your
 head.
 
 #+begin_solution
-=Python-bundle-PyPI=. Each =_minus_= is a hyphen, and nothing else in the
+=Python-bundle-PyPI=. Each =_minus_= encodes a hyphen; the rest of the
 name was transformed.
 
 =a-b= gives =EB_a_minus_b=. =a_minus_b= gives
 =EB_a_underscore_minus_underscore_b=
 too. So they stay apart, and that is the entire reason the low line is
 not left alone: without encoding it, both names would collide on
-=EB_a_minus_b= and one package would silently get the other's easyblock.
+=EB_a_minus_b= and one package would get the other's easyblock without warning.
 #+end_solution
 #+end_exercise
 The class for =code-server= exists.
@@ -226,7 +226,7 @@ An easyconfig that *does* specify =easyblock = 'ConfigureMake'= is not verbose.
 Naming a generic easyblock is the only way to obtain one.
 A second, more severe failure is hidden behind the same code.
 An existing easyblock module with a broken internal import also raises =ImportError=.
-EasyBuild separates the two cases by regex‑matching the error message against the requested module name.
+EasyBuild separates the two cases by regex-matching the error message against the requested module name.
 A match indicates "no such easyblock".
 Any other case is reported as =Failed to import... easyblock=.
 The second message indicates that the easyblock is present but its own dependencies cause the problem.
@@ -269,7 +269,7 @@ Every expected check had already succeeded.
 A required path does not exist.
 The error names the *consequence*.
 Something looked for =qmcpack-4.4.0/qmcpack= and did not find it.
-The message says that and nothing else.
+The message reports only that missing path.
 The identity of the lookup and the expectation are missing.
 Answering those two questions is the work.
 The lever is already provided in this page.

@@ -11,11 +11,11 @@
 EasyBuild builds software from source reproducibly into a curated generation of exact versions.
 EasyBuild produces modulefiles for a shared system whose users outnumber its maintainers by a factor of a thousand or more.
 Exact pins are in [[file:03-a-pin-is-for-one-generation.org][A pin is for one generation]].
-Generation timing is in [[file:08-one-easyconfig-many-installs.org][One easyconfig, many installs]], and from‑source build costs are in [[file:10-build-your-own-without-asking.org][Build your own, without asking anyone]].
+Generation timing is in [[file:08-one-easyconfig-many-installs.org][One easyconfig, many installs]], and from-source build costs are in [[file:10-build-your-own-without-asking.org][Build your own, without asking anyone]].
 A generation means the whole stack moves at once typically once a year.
 From-source builds take hours. A site that needs a few hundred extensions and user-defined problems pays that cost on every rebuild.
-Modulefiles make the artifact an environment rather than a copyable directory.
-These trade‑offs suit a national supercomputer serving thousands of users.
+Modulefiles make the artefact an environment rather than a copyable directory.
+These trade-offs suit a national supercomputer serving thousands of users.
 They are unsuitable in many other contexts.
 The remainder of this page addresses the drawbacks.
 * When the answer is a different tool for the same job
@@ -28,7 +28,7 @@ module for each of those changes puts the maintainer on the
 researcher's week.
 The fit is =module load Python= and a venv the researcher owns.
 =pip= or =uv= inside that venv keeps the weekly cadence.
-The stack still owns the interpreter, the compiler, and the
+The stack still supplies the interpreter, the compiler, and the
 numerical libraries. The weekly packages stay out of the annual
 generation.
 ** Software that arrives as a container
@@ -58,7 +58,7 @@ Exploiting a specific instruction set is the purpose of an HPC stack.
 The choice is which cost is acceptable.
 
 - EasyBuild provides exact versions, one stack per generation, tuned builds, hours per package, one generation per year, and a maintainer in the loop.  
-- Spack offers real version ranges, per‑install resolution, tuned builds, hours per package, and a resolved graph that must be captured to reproduce.  
+- Spack offers real version ranges, per-install resolution, tuned builds, hours per package, and a resolved graph that must be captured to reproduce.  
 - conda-forge gives minutes per environment and identical results on a laptop and a cluster, with binaries built for portability rather than for one instruction set.  
 
 A site operating a large machine typically employs more than one of these systems for different user populations.
@@ -80,12 +80,12 @@ A toolchain decides what your dependencies are allowed to see.
 A version beside a dependency is an exact pin for one generation and not a minimum.
 A filename is a query.
 The answer depends on three lists set in three different places.
-A checksum concerns bytes and nothing else.
+A checksum concerns bytes alone.
 A green build describes one tree on one machine.
 None of those are EasyBuild questions.
 EasyBuild is a good place to learn them.
 No default EasyBlock exists.
-There are no version ranges.
+No version ranges exist.
 The framework does not guess.
 A tool that does not guess shows where the uncertainty actually is.
 The rest is documentation.

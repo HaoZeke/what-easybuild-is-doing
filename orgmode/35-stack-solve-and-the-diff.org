@@ -31,7 +31,7 @@
 
 #+begin_objectives
 1. Write a whole-stack policy JSON and run =stack solve= against a
- fixture tree, naming every artifact the flags emit.
+ fixture tree, naming every artefact the flags emit.
 2. Tell a package-profile stack-policy TOML from a whole-stack
  policy JSON.
 3. Read a =stack.diff.md= and say which packages moved, and which
@@ -63,16 +63,16 @@ The fixture policy at [[https://github.com/HaoZeke/eb-stack/blob/main/fixtures/g
  "require_upgrade": {"name": "GROMACS", "relative_to_baseline": true}
 }
 #+end_example
-Roots and each declared runtime and build requirement are co‑selected.
-=root_priority= stabilizes a multi‑root solve according to list order.
-Pins employ EasyBuild‑shaped requirements such as ===0.3.24= and =>=1.14=.
+Roots and each declared runtime and build requirement are co-selected.
+=root_priority= stabilises a multi-root solve according to list order.
+Pins employ EasyBuild-shaped requirements such as ===0.3.24= and =>=1.14=.
 =forbid= accepts either a package name or a full easyconfig path.
 =require_upgrade= with =relative_to_baseline= fails if the baseline package is absent or if no newer jointly feasible candidate exists.
 This JSON is not the TOML =--stack-policy= of Inspect; it writes a work queue rather than a recipe.
 Package commands accept TOML preferences for a single product.
-Whole‑stack solve uses this JSON schema.
+Whole-stack solve uses this JSON schema.
 Mixing the files produces a parse error rather than a clever override.
-* Four artifacts from one solve
+* Four artefacts from one solve
 
 #+begin_example
 eb-stack stack solve \
@@ -86,19 +86,19 @@ eb-stack stack solve \
 #+end_example
 =--easyconfigs= may be specified multiple times.
 Later paths replace earlier ones when name, version, toolchain and versionsuffix match.
-A site‑only package is added to the universe.
+A site-only package is added to the universe.
 =--stack-diff-out= requires =--baseline-easyconfigs=.
 Omitting the baseline causes an error instead of a silent skip.
 =stack.lock.json= follows schema 1.
 =toolchain= denotes the policy target.
-=packages= is the co‑selected set ordered by name; each entry includes its own toolchain, an optional versionsuffix, and an =easyconfig_path=.
+=packages= is the co-selected set ordered by name; each entry includes its own toolchain, an optional versionsuffix, and an =easyconfig_path=.
 =solver.engine= is set to =resolvo_cdcl_sat=.
-=build.list= lists one easyconfig path per line, arranged topologically over the co‑selected stack with ties resolved by package name.
+=build.list= lists one easyconfig path per line, arranged topologically over the co-selected stack with ties resolved by package name.
 An empty lock produces an empty file.
 A sequential =eb= loop, a Jenkins step, or =xargs -n1= reads the file.
 The file is not markdown nor an SBOM.
-=stack.diff.md= is the pull‑request body.
-Each co‑selected package is labeled =unchanged=, =added=, =removed=, or =version-bumped= relative to the baseline.
+=stack.diff.md= is the pull-request body.
+Each co-selected package is labelled =unchanged=, =added=, =removed=, or =version-bumped= relative to the baseline.
 #+begin_example
 # Stack diff
 
@@ -117,7 +117,7 @@ The alternative SBOM command does not include them.
 #+begin_example
 eb-stack stack sbom --lock stack.lock.json --out stack.cdx.json
 #+end_example
-A lock‑only SBOM cannot rebuild edges and does not create them.
+A lock-only SBOM cannot rebuild edges and does not create them.
 Apply =--sbom-out= to =stack solve= while the graph remains in memory.
 #+ATTR_EB: :id EB-Stack-1 :title Which file answers
 #+begin_exercise

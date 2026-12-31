@@ -130,9 +130,9 @@ Filename order determines the processing order.
 The pull request targets =main=.
 The previous version branches (=2023.06-software.eessi.io= and others) have been removed.
 * from-commit is how an easyconfig not on the robot path gets built
-The 4 May 2026 webinar presented by Lara Peeters and Kenneth Hoste covers the two cases that actually occur.
+The 4 May 2026 webinar presented by Lara Peeters and Kenneth Hoste covers the two cases that actually occur.
 When the easyconfig is already present in the EasyBuild release that the easystack filename names, the entry is a bare filename.
-Their scikit-bio 0.7.1 example is referenced.
+Their scikit-bio 0.7.1 example is referenced.
 #+begin_example
  - scikit-bio-0.7.1.post1-foss-2025a.eb
 #+end_example

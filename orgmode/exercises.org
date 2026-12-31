@@ -110,7 +110,7 @@ The catalog names every exercise by id, including ``EB-Pin-mcq-1``,
 - [[file:37-wrapping-and-modulerc.org][A wrapper is the range EasyBuild will not write]]
   - [[file:37-wrapping-and-modulerc.org::EB-Wrap-1][EB-Wrap-1: Pin, wrap, or rebuild]]
   - [[file:37-wrapping-and-modulerc.org::EB-Dry-1][EB-Dry-1: What -D prints]]
-- [[file:38-locks-bwrap-python-datasets.org][Four EasyBuild 5 surfaces the earlier pages skipped]]
+- [[file:38-locks-bwrap-python-datasets.org][Four EasyBuild 5 surfaces that earlier pages skipped]]
   - [[file:38-locks-bwrap-python-datasets.org::EB-Five-1][EB-Five-1: Which lock, which prefix]]
 - [[file:39-a-reframe-test-is-a-class.org][A ReFrame test is a class]]
   - [[file:39-a-reframe-test-is-a-class.org::EB-ReFrame-39-1][EB-ReFrame-39-1: What decides a pass]]

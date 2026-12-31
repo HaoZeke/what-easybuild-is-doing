@@ -150,7 +150,7 @@ Claims are exclusive.
 If the same owner reclaims, the operation is idempotent.
 If a different owner attempts reclamation, an ownership error is returned.
 Following a resolve operation, the identical state path is supplied to =campaign run= again.
-Matching open or in‑progress findings become =superseded=.
+Matching open or in-progress findings become =superseded=.
 Resolved findings remain recorded in the audit trail.
 =status= displays the full record, including the exact command of any resolved finding.
 A compact view appears during a long build.

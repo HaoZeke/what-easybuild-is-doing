@@ -24,7 +24,7 @@
 #+end_export
 
 #+begin_objectives
-1. Find the four artifacts EasyBuild already left inside every
+1. Find the four artefacts EasyBuild already left inside every
  installation, and say what each one reproduces.
 2. Load a build's own environment from its devel module, and say what
  that module contains beyond the environment.
@@ -63,7 +63,7 @@ It contains separate answers to the question how to repeat the build.
 =reprod/easyblocks/tarball.py= is the source of the easyblock that ran.
 No other file provides that source.
 An easyconfig plus a toolchain does not fully determine a build.
-Archiving the set makes the installation a self‑describing artifact.
+Archiving the set makes the installation a self-describing artefact.
 It contains the recipe.
 It contains the environment.
 It contains the program that interpreted them.
@@ -87,7 +87,7 @@ What is *not* in there, and matters when the file is used a year later:
 - the dependency *installations*, which are modules elsewhere in the
  tree; the =.env= names them, and if they were removed it names things
  that no longer exist;
-- the operating system and its libraries, which is what
+- the operating system and its libraries, the layer that
  [[file:11-eessi-somebody-elses-stack.org][EESSI, somebody else's stack]]'s
  compatibility layer exists to pin.
 
@@ -142,7 +142,7 @@ module load $EBDEVELQMCPACK
 #+end_example
 After the second step, the shell contains the compilers, the flags, and the =$LIB*= link lines that [[file:16-what-a-toolchain-injects.org][What a toolchain injects]] tabulates for that package's build on this machine.
 Two aspects are documented by the code but not mentioned in the documentation.
-*It records every environment change, not a curated set.* The implementation iterates =env.get_changes()= and emits a =setenv= for each non‑empty value.
+*It records every environment change rather than a curated subset.* The implementation iterates =env.get_changes()= and emits a =setenv= for each non-empty value.
 In that run, it included =$PATH= in full and two variables named =_ModuleTable001_= and =_ModuleTable002_=, which are Lmod's own base64 bookkeeping.
 No filtering is applied to them.
 A devel module provides a faithful record rather than a tidy one.
@@ -202,12 +202,12 @@ ERROR: Script(s) already exists, not overwriting them (unless --force is
 used): wobble-1.0.env
 #+end_src
 Both sections are empty.
-That outcome is the correct answer, not a failure.
+That empty output is the expected result.
 =wobble= uses the system toolchain.
 The system toolchain loads no modules.
 The system toolchain sets no compiler variables.
 A =foss= easyconfig fills both sections. The dump then looks like this
-(abbreviated; this is the form, not a recorded run of one site's
+(abbreviated; this shows the layout rather than a recorded run of one site's
 =foss-2025a=):
 #+begin_example
 # toolchain & dependency modules
@@ -228,7 +228,7 @@ You have shell access to a machine with an EasyBuild stack and one module
 name: =Foo/2.1-foss-2023a=. Nobody who built it is reachable.
 
 Using only what is on that machine, say how you would answer each of
-these, and which artifact answers it:
+these, and which artefact answers it:
 
 1. Which EasyBuild version built it?
 2. Which patches were applied, and what did they change?
@@ -249,12 +249,12 @@ these, and which artifact answers it:
  disk. Loading the toolchain module would not tell you, for the isolation policy's
  reason.
 
-4. Probably not, and the artifacts say why rather than hiding it.
+4. Probably not, and the artefacts say why rather than hiding it.
  =reprod/easyblocks/= pins the code that ran, so that much is settled.
  What is not pinned: the framework version (in the log, and installing
  that exact version is on you), the sources (upstream, and possibly
  moved), the dependency installations (modules that may have been
- removed), and the operating system. An honest answer to a user asking
+ removed), and the operating system. A direct answer to a user asking
  for a rebuild names those four.
 #+end_solution
 #+end_exercise
@@ -300,13 +300,13 @@ every install the site has made.
 
 * Doing this on top of EESSI
 The stack originates from =/cvmfs= rather than a personal build host.
-The issue is addressed by the EESSI‑specific module =EESSI-extend=.
+The issue is addressed by the EESSI-specific module =EESSI-extend=.
 The module loads when =EESSI_SITE_INSTALL= or =EESSI_USER_INSTALL= is set.
 EasyBuild configures installation *into* that location atop the mounted stack.
 The configuration appears in [[file:11-eessi-somebody-elses-stack.org][EESSI, somebody else's stack]].
 =EESSI_EASYBUILD_HOOKS_OVERRIDE= replaces the hooks it uses.
 The replacement alters the hooks that give an EESSI build its EESSI shape.
-Overriding the hooks permits obtaining a non‑EESSI build.
+Overriding the hooks permits obtaining a non-EESSI build.
 #+ATTR_EB: :id sources-24 :title Where this page comes from :kind sources
 #+begin_detail
 Upstream documentation, all fetched 2026-09-10:

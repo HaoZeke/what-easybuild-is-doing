@@ -101,7 +101,7 @@ EasyBuild's own docstring selects a more complex example and illustrates it.
 #+end_example
 Two toolchains reside at the same hierarchical level and share a common ancestor.
 The walk cannot be described as "follow =SUBTOOLCHAIN= upward until it runs out".
-A comment in the implementation notes that the search is breadth‑first.
+A comment in the implementation notes that the search is breadth-first.
 The search must consider the potential for multiple subtoolchains.
 The asterisks indicate that =GCCcore= is *optional*.
 A toolchain class includes an =OPTIONAL= attribute.
@@ -148,7 +148,7 @@ if the =add_system_to_minimal_toolchains= build option is enabled.
 The option changes the walk only when a dependency does not name a toolchain.
 =('CUDA', '12.9.1', '', SYSTEM)= still finds the SYSTEM module with or without a flag.
 By default the option does not treat a bare =('zlib', '1.3.1')= as also try SYSTEM.
-A foss package that omitted the fourth field looks for =zlib/1.3.1-foss-…= or a foss subtoolchain, not =zlib/1.3.1=.
+A foss package that omitted the fourth field looks for =zlib/1.3.1-foss-...= or a foss subtoolchain, not =zlib/1.3.1=.
 * What a toolchain module has to contain
 A toolchain occupies a graph position.
 The toolchain also is a module.

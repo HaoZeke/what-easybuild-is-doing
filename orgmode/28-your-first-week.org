@@ -142,7 +142,7 @@ Twenty days pass.
 A user loads the module and gets the loader error above.
 =skipsteps= comes out of both recipes.
 A root cause is published and then *retracted*, having been checked from a login node.
-The root cause is re‑established on the hardware.
+The root cause is re-established on the hardware.
 The toolchain recipe is then fixed: =postinstallcmds= relink
 =math_libs= and =comm_libs= at the CUDA version the module declares.
 A temporary =--rebuild= goes on every build-list line that used the
@@ -158,11 +158,11 @@ Deleting the report left the toolchain broken and the package in front of users.
 =ldd= on the GPU binary, run from a login node, reports zero missing libraries.
 Pointing at the other architecture's tree by its full path does not rescue the test either.
 The RPATH inside the binary still resolves against the node the command runs on.
-*Where a first‑timer goes wrong: they publish the clean check.* A clean check is persuasive.
+*Where a first-timer goes wrong: they publish the clean check.* A clean check is persuasive.
 A clean check is cheap.
-On a heterogeneous machine a clean check is evidence about the node it ran on and nothing else.
+On a heterogeneous machine a clean check is evidence about the node it ran on alone.
 The general form: *a claim about library resolution has to be measured on the architecture that will run the binary*.
-The first command in that diagnosis is =readlink -f= on the per‑node path, on the node the user's job ran on.
+The first command in that diagnosis is =readlink -f= on the per-node path, on the node the user's job ran on.
 A rebuild flag added to fix a batch is temporary.
 A temporary rebuild flag needs a named owner and a date.
 Without a name and date the flag becomes permanent and nobody remembers what it was for.
@@ -186,7 +186,7 @@ Write the commit message. Specifically decide:
  =math_libs= and =comm_libs= entries pointed into the newer CUDA tree
  the same tarball carries. Then why the fix lives on that line:
  =postinstallcmds= runs before the sanity check, so the check that had
- been failing can pass honestly.
+ been failing can pass without bypass.
 
 2. Yes: anything built against the broken toolchain linked the wrong
  library and has to be rebuilt. Say which packages, and say that the
@@ -196,8 +196,8 @@ Write the commit message. Specifically decide:
 3. That the check had been switched off, that it was reporting this
  defect, and that the twenty days are the cost of that decision rather
  than of the defect. It goes to whoever will make the same call next
- month, which means the commit message and the team's notes, not the
- ticket. The user gets a working module and a date, not an autopsy.
+ month, which belongs in the commit message and the team's notes rather than the
+ ticket. The user receives a working module and a date rather than an autopsy.
 
 4. In the commit: the error string the next person will search for,
  the architectures the bug affected, and how it was measured, in one

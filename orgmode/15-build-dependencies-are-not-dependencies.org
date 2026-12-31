@@ -123,17 +123,17 @@ Four cases where the answer is not obvious.
 A package that merely uses Python to generate a header at build time puts it in =builddependencies=.
 The same package name appears in a different list depending on what survives into the install.
 *A header-only library* is illustrated by Boost.
-Nothing links against a header‑only library.
-A strict reading classifies it as build‑time.
+Nothing links against a header-only library.
+A strict reading classifies it as build-time.
 It is in =dependencies= here.
-Parts of Boost are not header‑only.
+Parts of Boost are not header-only.
 Being wrong in this direction adds a needless module load.
 Being wrong in the other direction causes a runtime failure.
 *A code generator whose output is compiled in*.
-The classification is build‑time always.
+The classification is build-time always.
 The generated code resides in the binary.
 The generator does not reside in the binary.
-When the list cannot be decided the tie‑break uses =ldd= on the installed binaries and =grep= through the installed scripts.
+When the list cannot be decided the tie-break uses =ldd= on the installed binaries and =grep= through the installed scripts.
 If nothing in the install mentions it, it is a build dependency.
 *The assembler* is the case that hides best.
 =binutils= provides =as= and =ld=.

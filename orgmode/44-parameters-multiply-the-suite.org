@@ -44,7 +44,7 @@
 #+end_prerequisites
 A single class may generate multiple runs.
 ReFrame creates a cartesian product of all =parameter= values defined in the class.
-ReFrame clones a test case for each combination of value‑tuple, partition and environment.
+ReFrame clones a test case for each combination of value-tuple, partition and environment.
 The suite size increases dramatically.
 EESSI's mpi4py tutorial warns that four parameters with (3, 3, 2, 2) values generate 36 tests.
 This count excludes the additional multiplication by partitions and environments.
@@ -113,12 +113,12 @@ The test removes that 128.
 #+begin_example
 reframe -n 'EESSI_MPI4PY.*3.1.5' --tag CI -l
 #+end_example
-=-n= matches the test‑case name.
-=--tag CI= indicates the five‑minute, few‑core case that EESSI marks for a pull request.
+=-n= matches the test-case name.
+=--tag CI= indicates the five-minute, few-core case that EESSI marks for a pull request.
 The other five cases remain.
 The filter omits them from the run.
 They stay in the class for the next nightly.
-A =parameter= enumerates every GROMACS HECBioSim system, from Crambin to the 3M‑atom tetramer, forming a suite.
+A =parameter= enumerates every GROMACS HECBioSim system, from Crambin to the 3M-atom tetramer, forming a suite.
 Tagging only Crambin =CI= keeps that suite usable as both a check and a benchmark.
 #+ATTR_EB: :id EB-ReFrame-44-1 :title Count the cases
 #+begin_exercise
@@ -126,9 +126,7 @@ A run-only test has =module_name = parameter= over three
 GROMACS modules, =bench = parameter= over two HECBioSim
 systems, and =nsteps = variable(int, value=10000)=. The
 configuration has two CPU partitions and one =default=
-environment. How many test cases does =reframe -l= print?
-Which of the three knobs does =-S nsteps=1000= change, and
-does that change the count?
+environment. Determine how many test cases =reframe -l= prints, which of the three knobs =-S nsteps=1000= changes, and whether that changes the count.
 #+begin_solution
 3 x 2 x 2 x 1 = 12. Three modules, two benches, two
 partitions, one environment. =nsteps= is a variable, so it

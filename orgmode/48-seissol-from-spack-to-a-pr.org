@@ -197,7 +197,7 @@ the modules already on the node?
 =2026.1= is not.
 =2025b= exists as a toolchain module in some listings and is not
 the generation the 2025 production recipes use.
-=intel= is documented for local builds by experienced users, not
+=intel= is documented for local builds by experienced users rather than
 the default site stack.
 #+end_reveal
 #+end_predict
@@ -278,7 +278,7 @@ smallest change that makes the claim true.
  =options = {'modulename': 'pypspamm'}=. Leave the
  =pspamm-generator= sanity command.
 3. The generation is not on the node. Retarget to =foss/2025a=.
- A 2026.1 recipe is a different consume, not a fix of this one.
+ A 2026.1 recipe targets a different generation rather than fixing this one.
 #+end_solution
 #+end_exercise
 

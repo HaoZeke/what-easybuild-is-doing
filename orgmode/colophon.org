@@ -23,7 +23,7 @@ The bibliography is [[file:papers.org][Papers]].
 
 * What the samples are
 The listings and transcripts are the book. A print or EPUB copy
-has those and nothing else.
+contains only those.
 
 In a browser, some pages also mount a table from eb-stack at build
 time. Editing that table changes the on-page answer. Escape opens a

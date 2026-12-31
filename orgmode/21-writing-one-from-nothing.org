@@ -39,15 +39,15 @@ The steps follow the order that minimizes wasted time.
 $ eb --search '^QMCPACK'
 $ eb -S 'qmcpack.*foss-2025a'
 #+end_src
-=--search= accepts a regular expression, performs a case‑insensitive match, and scans the robot search path.
+=--search= accepts a regular expression, performs a case-insensitive match, and scans the robot search path.
 =-S= performs the same search.
 Shared path prefixes collapse to =$CFGS1=.
 The approach fits when the answer comprises forty files.
 When a result returns, the most economical correct action typically copies it and modifies the version.
 The subject matches [[file:03-a-pin-is-for-one-generation.org][A pin is for one generation]] rather than this page.
-When a conda‑forge recipe or a Spack package is available, the generator path follows [[file:12-eb-stack-updater-and-generator.org][eb-stack ports a recipe and bumps one]]'s =package plan=.
+When a conda-forge recipe or a Spack package is available, the generator path follows [[file:12-eb-stack-updater-and-generator.org][eb-stack ports a recipe and bumps one]]'s =package plan=.
 [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, not a recipe]] is also relevant.
-The page provides the hand‑written file for cases where neither a robot hit nor a foreign recipe initiates the process.
+The page provides the hand-written file for cases where neither a robot hit nor a foreign recipe initiates the process.
 The following material addresses situations with no result returned.
 * The five parameters
 =eb -a= enumerates all easyconfig parameters across eight categories, totaling 110 in EasyBuild 5.3.1.
@@ -116,9 +116,9 @@ $ eb wobble-1.0.eb --inject-checksums
  >> .../wobble-1.0.tar.gz
 ERROR: Found existing checksums, use --force to overwrite them
 #+end_src
-=--inject-checksums= does not silently replace a checksum.
+=--inject-checksums= refuses to replace an existing checksum without warning.
 A checksum is a claim made by someone.
-Overwriting a checksum silently permits an unnoticed source change to become verified.
+Overwriting a checksum without warning permits an unnoticed source change to pass verification.
 When =--force= is used, it overwrites.
 It does *not* verify previous checksums first.
 Four additional actions occur before processing a relevant file.
@@ -237,7 +237,7 @@ for byte. Ask which two archives, and why they are equivalent.
 C is a dict mapping filename to checksum, which is what injection writes
 when there are two or more files, and the form that survives somebody
 reordering =sources=. A list of two bare strings would have been
-positional, and positional is the form that breaks silently when a patch
+positional, and positional is the form that breaks without error when a patch
 is inserted at the top.
 #+end_solution
 #+end_exercise
@@ -245,7 +245,7 @@ is inserted at the top.
 * Sending it upstream
 The command =eb --new-pr <file>= does more than =git push=.
 It creates a working copy of the easyconfigs repository.
-It branches from an up‑to‑date =develop= branch.
+It branches from an up-to-date =develop= branch.
 It *renames* the file to match its own =name=, =version=, =toolchain= and =versionsuffix=.
 It *moves* the file to the appropriate letter directory.
 It commits the changes.
@@ -255,13 +255,13 @@ The user's own working copy remains unchanged.
 Two defaults are important.
 The target branch for a new pull request is =develop=.
 A pull request aimed at =master= or =main= will be closed automatically.
-The pull‑request title is generated as <{moduleclass}>[<toolchain>] <name> v<version>.
+The pull-request title is generated as <{moduleclass}>[<toolchain>] <name> v<version>.
 Setting =moduleclass= correctly is advisable even though it is not enforced.
 The option =--update-pr <number> <file>= updates an existing pull request.
 It requires =--pr-commit-msg=, as does any =--new-pr= that modifies, deletes or adds patches to existing files.
 A requirement that often surprises users is that a successful test report must be submitted for an easyconfig pull request.
 The author of the pull request may not merge their own changes.
-Upstream CI parses and style‑checks every easyconfig but does not build them.
+Upstream CI parses and style-checks every easyconfig but does not build them.
 Human verification provides the build evidence.
 The contributing docs ask for a test report on the PR:
 =eb --from-pr <PR#> --upload-test-report --force --robot=.

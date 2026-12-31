@@ -35,9 +35,8 @@ assignments are read as parameters. EasyBuild 5.3.1 defines 110 of them
 in eight categories; five are enforced as mandatory (=name=, =version=,
 =homepage=, =description=, =toolchain=).
 
-It is executed, not parsed as data, which is why an easyconfig can
-compute a value and why a variable EasyBuild does not recognise has to be
-named =local_*=.
+It is executed, not parsed as data. An easyconfig can compute a value,
+and any variable EasyBuild does not recognise must be named =local_*=.
 
 [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]].
 #+end_detail
@@ -93,7 +92,7 @@ unpacked source rather than to the extraction directory.
 The guess is =find_base_dir=, which descends while a directory has
 exactly one entry, ignoring dotfiles and a directory named =easybuild=.
 So an archive containing only =pkg-1.0/src/= starts in =pkg-1.0/src=,
-and a =start_dir= correct for a git checkout can be silently wrong for a
+and a =start_dir= correct for a git checkout can point to the wrong path in a
 release tarball of the same software.
 
 [[file:20-reading-a-failed-build.org][Reading a failed build]].
@@ -257,7 +256,7 @@ The Stratum 0 is the single writer: a release manager machine where
 =cvmfs_server transaction= and =publish= turn changes into
 content-addressed objects, atomically. A Stratum 1 is a web server
 mirroring those objects and the signed manifest, kept current by
-=cvmfs_server snapshot=. Clients talk to Stratum 1s, usually through a
+=cvmfs_server snapshot=. Clients talk to Stratum 1 servers, usually through a
 Squid forward proxy.
 
 [[file:25-cvmfs-and-the-stratum.org][Reading a stack off the wire: CernVM-FS]].

@@ -49,7 +49,7 @@ Numbering does not represent the curriculum.
 * Level A: read a recipe
 One hour.
 No installations are present.
-No configuration is required.
+Zero setup is needed.
 
 | Read | For |
 |---+---|
@@ -91,7 +91,7 @@ Read [[file:16-what-a-toolchain-injects.org][What a toolchain injects]] for =too
 Read [[file:16-what-a-toolchain-injects.org][What a toolchain injects]] for =optarch=.
 Read [[file:17-patches.org][Patches, and what a patch is relative to]] for strip levels.
 Read [[file:17-patches.org][Patches, and what a patch is relative to]] for applying cleanly versus applying correctly.
-Read [[file:19-what-a-module-exports.org][What a module exports]] for the user‑facing interface.
+Read [[file:19-what-a-module-exports.org][What a module exports]] for the user-facing interface.
 * Level E: write a recipe
 Three hours.
 Needs D.
@@ -114,7 +114,7 @@ Two hours. The artifact is a mounted tree rather than a tarball.
 * ReframeReader
 The official tutorial, the CSCS webinar, ExCALIBUR-tests and the EESSI suite each follow the same sequence.
 The sequence consists of a test class, the pipeline, the configuration file, a performance number, and the portable suite.
-There are two levels.
+Two levels cover the material.
 The grain matches the recipe.
 * Level G: write a ReFrame test
 [[file:39-a-reframe-test-is-a-class.org][A ReFrame test is a class]],
@@ -137,7 +137,7 @@ Read [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, 
 
 Read [[file:34-recipe-format-lint-check.org][Format, lint and check are three different questions]] when formatting, linting and checking.
 
-Read [[file:35-stack-solve-and-the-diff.org][A stack lock is not a package lock]] when performing whole‑stack lock, build list, and diff.
+Read [[file:35-stack-solve-and-the-diff.org][A stack lock is not a package lock]] when performing whole-stack lock, build list, and diff.
 
 Read [[file:36-campaign-findings.org][A campaign finding is a typed failure, not a log]] when reviewing typed campaign findings.
 
@@ -151,7 +151,7 @@ Read [[file:glossary.org][the glossary]] when a word in this book means somethin
 
 Read [[file:keypoints.org][What to remember]] when a page was read last week.
 
-Read [[file:exercises.org][the exercises]] when a session is being run, or a self‑check is needed.
+Read [[file:exercises.org][the exercises]] when a session is being run, or a self-check is needed.
 
 Read [[file:papers.org][references]] when consulting the papers the pages cite.
 

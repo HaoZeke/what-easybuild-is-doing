@@ -110,8 +110,8 @@ Read the third and fourth commands together.
 The variable =$EBROOTQMCPACK= expands to =/sw/arch/...=.
 The expansion contains no architecture information.
 The preceding command shows =/sw/arch= resolving to the directory =AMD-ZEN2=.
-The module text is architecture‑neutral.
-The target path is architecture‑specific.
+The module text is architecture-neutral.
+The target path is architecture-specific.
 Loading the same module on a node with a different architecture makes the same string resolve to a different tree with a binary compiled for that architecture.
 The module does not record which tree was loaded.
 The omission enables the subsequent mistake.
@@ -130,8 +130,7 @@ Verify on the node type that failed.
 Three packages install without error on a cluster with two processor
 architectures. Their easyconfigs differ:
 
-- =alpha= declares =sanity_check_paths= naming three binaries, and
- nothing else.
+- =alpha= declares =sanity_check_paths= naming three binaries alone.
 - =beta= declares the same, plus =sanity_check_commands= running
  =beta --version=.
 - =gamma= declares the same as =beta=, and its build had
@@ -145,8 +144,7 @@ the three establishes.
 they are executable, not that they are the right version, not that they
 can start. A zero-byte file would have passed.
 
-=beta=: the same, plus one command ran and returned. That is genuinely
-stronger, and it is still bounded by what =--version= touches, which is
+=beta=: the same, plus one command ran and returned. That check is stronger, and it is still bounded by what =--version= touches, which is
 usually argument parsing and a string.
 
 =gamma=: that the files were copied. Nothing else. =skipsteps= removed
@@ -184,7 +182,7 @@ The expression =moduleclass = 'tools'= appears in the sample from An easyconfig 
 It is a modulefile concern that propagated to the easyconfig.
 The modulefile may be entirely correct while describing an incorrect dependency tree.
 The module name still carries the CUDA string that no longer matches the GPU.
-A module labeled CUDA 12.9.1 declares a dependency on CUDA 12.9.1.
+A module labelled CUDA 12.9.1 declares a dependency on CUDA 12.9.1.
 Both are accurate.
 It resolves into a 13.0 tree.
 The modulefile contains no false information.
@@ -206,7 +204,7 @@ Verify on the failing node type, however far away it is.
 =patchelf --set-rpath= writes =DT_RUNPATH=.
 The dynamic linker consults =DT_RUNPATH= after =LD_LIBRARY_PATH=.
 A test that your own shell can satisfy is not a test.
-The modulefile at the end of all this is the only artifact a user meets.
+The modulefile at the end of all this is the only artefact a user meets.
 It is generated from every inference in this book.
 It can be accurate about a tree that does not work.
 

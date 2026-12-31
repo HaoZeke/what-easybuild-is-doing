@@ -146,7 +146,7 @@ Some things belong to the distribution.
 
 Listing them says they belong to the distribution.
 
-This avoids pretending to control them.
+Listing them avoids pretending to control them.
 
 EasyBuild isolates the software it built.
 

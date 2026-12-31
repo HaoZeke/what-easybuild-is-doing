@@ -190,11 +190,11 @@ Two results follow.
 Both are useful.
 A build plan is not portable.
 Executing the same command on a machine with a different set of installed modules yields a different, yet equally correct, plan.
-=--dry-run= on a well‑stocked cluster is short for a reason.
+=--dry-run= on a well-stocked cluster is short for a reason.
 It does not report that the package has few dependencies.
 It reports that most dependencies are already present.
 EasyBuild 5 dropped the implication that =-D= includes =--robot=.
-=eb pkg.eb -D= dry‑runs only the named file.
+=eb pkg.eb -D= dry-runs only the named file.
 The resolved plan is =eb pkg.eb -Dr=.
 [[file:37-wrapping-and-modulerc.org][A wrapper is the range EasyBuild will not write]] is the page for that change.
 =-D= / =--dry-run-short= prints the plan. From EasyBuild 5 it does not retain missing dependencies; that was an EasyBuild 4 default.
@@ -277,7 +277,7 @@ eb GROMACS-2025.2-foss-2025a.eb -r -D
 Option =-D= is =--dry-run-short= (short paths).
 =--dry-run= prints full paths.
 The resolved list includes a marker beside each entry showing installed status or build requirement.
-Read the list before each non‑trivial build for a specific reason.
+Read the list before each non-trivial build for a specific reason.
 The typed command hides the difference between installing two items and installing ninety items.
 That difference resembles the gap between a coffee and an afternoon.
 It provides the quickest detection of a dependency resolving to an unexpected version.
@@ -303,7 +303,7 @@ Two results deserve attention.
 A plan lacks portability.
 Items present in the current run's list cease to count as available.
 Both a library and its dependents are rebuilt.
-Consult =-Dr= prior to any non‑trivial build. EasyBuild 5 =-D= is not the robot.
+Consult =-Dr= prior to any non-trivial build. EasyBuild 5 =-D= is not the robot.
 This option uniquely differentiates one installation from ninety.
 The following page covers =versionsuffix=.
 =versionsuffix= appears as a constraint and as a label.

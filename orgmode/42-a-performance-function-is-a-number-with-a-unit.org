@@ -70,7 +70,7 @@ reference = {
  },
 }
 #+end_src
-=-0.2= and =0.2= are relative thresholds, 20 % below and 20 % above the reference.
+=-0.2= and =0.2= are relative thresholds, 20% below and 20% above the reference.
 An absolute floor is a number without a fractional component.
 The documentation's form must be copied, not invented.
 A miss triggers failure of the performance stage.
@@ -105,7 +105,7 @@ STREAM's =Copy:= line is a memory transfer rate measured by the binary.
 GROMACS's =ns/day= is a throughput measured by the binary.
 Both are independent of job wait time.
 A performance function that returns ReFrame's own elapsed time measures the queue.
-EESSI's rule of thumb for a new test is on the writing-tests page: at least one case tagged =CI= finishes in under five minutes on about eight cores, and no case needs more than about 1 GB per core.
+EESSI's rule of thumb for a new test is on the writing-tests page: at least one case tagged =CI= finishes in under five minutes on about eight cores, and no case needs more than about 1 GB per core.
 Those are constraints on the *workload*.
 The tracked number is a number a site can afford to produce daily.
 #+ATTR_EB: :id EB-ReFrame-42-1 :title Sanity or performance
@@ -114,7 +114,7 @@ Three STREAM outcomes. For each, say which stage fails, or that
 both pass.
 
 1. The output contains =Solution Validates= and =Copy: 5000= against
- a reference of 20000 ± 20%.
+ a reference of 20000 +/- 20%.
 2. The output contains =Copy: 19000= and does not contain
  =Solution Validates=.
 3. The output contains both lines, no reference is set, =Copy:= is

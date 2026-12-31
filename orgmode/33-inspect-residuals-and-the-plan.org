@@ -57,7 +57,7 @@ eb-stack package inspect \
  --out-dir /tmp/eon-inspect
 #+end_example
 
-Two files come out, and nothing else:
+Only two files come out:
 
 #+begin_example
 /tmp/eon-inspect/package.plan.json

@@ -68,11 +68,11 @@ Testing and the four things it can mean already named it: [[https://github.com/E
 Adding GROMACS to the stack without a line in that file gives a green build a module the suite will not touch.
 The generalisable rule is that a test has a location, and a result without its location is not a result.
 The mapping is that location, written down.
-Available tests in the public suite include GROMACS (six HECBioSim systems, implemented on top of ReFrame's =hpctestlib=), TensorFlow (the multi‑worker Keras tutorial), CP2K, OpenFOAM and the OSU microbenchmarks.
+Available tests in the public suite include GROMACS (six HECBioSim systems, implemented on top of ReFrame's =hpctestlib=), TensorFlow (the multi-worker Keras tutorial), CP2K, OpenFOAM and the OSU microbenchmarks.
 Each class lives in [[https://github.com/EESSI/test-suite][EESSI/test-suite]] under =eessi/testsuite/tests/apps/=.
 The mapping connects a module name to those classes.
 * CSCS: config, checks, CI
-The CSCS suite =eth-cscs/cscs-reframe-tests= provides the layout cited in the official ReFrame README, which is the most complete public tree.
+The CSCS suite =eth-cscs/cscs-reframe-tests= provides the layout cited in the official ReFrame README, the fullest public tree.
 The three directories that run a job are =config/=, =checks/=, and =ci/=.
 The tree also carries =containers/=, =deprecated_checks/=, =hpctestlib/=, =reframe_reporter/=, =uenv_checks/=, and =utility/=.
 #+begin_example
@@ -96,10 +96,10 @@ The site must have a configuration file describing its partitions, a directory o
 =portable_tests.md= in that tree defines the written rule for what a check may take for granted.
 EESSI's mixin implements the same rule, enforced in code.
 * LUMI, CSC and why this is a part
-The CSC Finland computing‑environment course contains ten topics on using Puhti and Mahti, including modules, batch jobs, Allas and containers.
+The CSC Finland computing-environment course contains ten topics on using Puhti and Mahti, including modules, batch jobs, Allas and containers.
 The course is not a ReFrame course.
 LUMI's user documentation covers the same material for that machine.
-The ReFrame course consists of CSCS's webinar, the official tutorial, and EESSI's writing‑tests page.
+The ReFrame course consists of CSCS's webinar, the official tutorial, and EESSI's writing-tests page.
 These pages are ReframeReader rather than a subsection of Testing.
 The fourth kind of testing has its own layout. The centres that run
 it teach it as an independent course.

@@ -32,9 +32,9 @@
  mode belongs to.
 #+end_objectives
 [[file:11-eessi-somebody-elses-stack.org][EESSI, somebody else's stack]] referenced a software stack located at =/cvmfs= without defining =/cvmfs=.
-CernVM-FS provides a read‑only filesystem distributed via plain HTTP.
+CernVM-FS provides a read-only filesystem distributed via plain HTTP.
 Complete access is provided through a shell.
-[[cite:blomerDistributingLhcApplication2011][Blomer, Aguado‑Sánchez, Buncic and Harutyunyan 2011]] created it for LHC software.
+[[cite:blomerDistributingLhcApplication2011][Blomer, Aguado-Sánchez, Buncic and Harutyunyan 2011]] created it for LHC software.
 It handled several gigabytes per release.
 It handled hundreds of thousands of files.
 It handled an object count around 10^7 throughout its history.
@@ -81,15 +81,15 @@ Yfe0b764e723f0fdba0522e72b59f86f66f5234d7
 5647f8f42af43e4fb10ec4c3586fa5fbd823982d
 <256 bytes of RSA signature>
 #+end_src
-The format is thirteen single-letter fields, a separator, a 40‑character certificate fingerprint, and a 256‑byte signature.
+The format is thirteen single-letter fields, a separator, a 40-character certificate fingerprint, and a 256-byte signature.
 For a repository holding three generations of a software stack, the whole file is 603 bytes.
 The next ten letters are the ones this page uses.
 =C= is the content hash of the root file catalog.
 =B= is the catalog size, 26624 bytes.
 =S= is the revision number, 23927.
 The revision number is the count of times this repository has been published.
-=D= is the time‑to‑live of the root catalog in seconds, 240 (four minutes).
-The time‑to‑live is the interval after which a client will look for a newer revision.
+=D= is the time-to-live of the root catalog in seconds, 240 (four minutes).
+The time-to-live is the interval after which a client will look for a newer revision.
 =R= is =d41d8cd98f00b204e9800998ecf8427e=.
 The value is the MD5 of the empty string.
 =T= is a Unix timestamp, 2026-09-09 08:41:32 UTC.
@@ -125,7 +125,7 @@ form, and =B= in the manifest is the uncompressed size. Decompressing the
 #+end_reveal
 #+end_predict
 The manifest shows the root catalog =7ca4fb...=.
-Objects are stored in =data/=, organized into 256 directories based on the first two hex digits of their hash.
+Objects are stored in =data/=, organised into 256 directories based on the first two hex digits of their hash.
 #+begin_src ebtranscript :source "curl and python3 against the EESSI Stratum 1, local workstation, 2026-09-10" :caption "Fetch by hash, then check the hash"
 $ h=7ca4fb6b5db9c1432243b47e306e46327cdeda19
 $ curl -sS -o cat.obj $base/data/${h:0:2}/${h:2}C
@@ -221,9 +221,9 @@ $ sqlite3 cat.db 'select flags, count(*) from catalog group by flags order by 2 
 3|3
 #+end_src
 The root catalog of the entire EESSI software stack is 26 kilobytes and contains minimal information.
-It records the top‑level layout and, for each EESSI version, stores a hash and a promise.
+It records the top-level layout and, for each EESSI version, stores a hash and a promise.
 Requesting any path under =/versions/2025.06= causes the client to fetch that catalog first, verify it in the same manner, and then proceed.
-There is no limit to the nesting depth.
+Nesting depth has no fixed limit.
 A client that never enters a subtree does not download its metadata.
 The root catalog's hash appears in the signed manifest.
 Each nested catalog's hash appears in its parent.
@@ -408,7 +408,7 @@ Whitelists have an expiration.
 Signatures are valid for 30 days by default.
 =cvmfs_server resign= must be run again before expiration.
 When the master key resides on a hardware token, the validity period is seven days instead of thirty.
-A compromised repository key is handled with a blacklist that precedes the white‑list.
+A compromised repository key is handled with a blacklist that precedes the white-list.
 One limit is stated plainly upstream.
 #+begin_quote
 The whitelist is signed with a different RSA key, the *repository master
@@ -420,12 +420,12 @@ clients.
 Blacklisted fingerprints prevent clients from loading future repository
 publications by a corresponding compromised repository key, but they do
 not prevent mounting a repository revision that had previously been
-mounted on a client, because the catalog for that revision is already in
+mounted on a client; the catalog for that revision stays in
 the cache.
 #+end_quote
 New content is introduced at a single location, the *Stratum 0*.
 The machine is called the release manager or publisher.
-The release manager mounts the repository read‑only.
+The release manager mounts the repository read-only.
 The release manager overlays the repository with a union filesystem.
 Changes are written to a scratch area instead of the repository.
 =cvmfs_server transaction= opens that.
@@ -450,13 +450,13 @@ This produces one upstream request.
 collapsed_forwarding on
 #+end_example
 The client is a FUSE filesystem mounted by =autofs= on first access and unmounted after a period of inactivity.
-It initially runs as root, then drops root privileges and changes the persona to the =cvmfs= user early in the file system initialization.
+It initially runs as root, then drops root privileges and changes the persona to the =cvmfs= user early in the file system initialisation.
 * The local client
 The client is a FUSE filesystem mounted by =autofs= on first access.
 The client is unmounted when no access occurs for a period.
 The client starts with root privileges.
 The client drops root privileges.
-The client changes to the =cvmfs= user early in the file system initialization.
+The client changes to the =cvmfs= user early in the file system initialisation.
 #+ATTR_EB: :id cvmfs-caches :title The four caches, and their shipped defaults :kind reference
 #+begin_detail
 From =/etc/cvmfs/default.conf= as shipped
@@ -485,11 +485,11 @@ EESSI's own instructions raise the quota to
 #+end_detail
 Three independent reasons each suffice on their own.
 *Objects are named by their content.* Changing a file's bytes changes its name.
-There is nowhere to write a modification of a file that is still that file.
+No path exists to modify a file while keeping its name.
 *The signature covers the whole tree.* The signed manifest fixes the root catalog hash.
 The root catalog hash fixes every nested catalog and every file hash below it.
 A local write breaks the chain that makes the repository verifiable at all.
-*There is no client write path.* Publishing is defined as a server-side atomic operation through a union filesystem on the release manager machine.
+*No client write path exists.* Publishing is defined as a server-side atomic operation through a union filesystem on the release manager machine.
 The site-specific escape hatch cannot be a write.
 It is a symlink whose *stored target is a variable reference*, expanded by the client from its own configuration.
 Three of them appear in the live catalog above:
@@ -569,8 +569,8 @@ For each, name the layer and the check.
  the name.
 
 4. Missing forward proxies, or proxies without =collapsed_forwarding on=.
- The requests are identical and simultaneous, which is exactly the case
- that line exists for.
+ The requests are identical and simultaneous, the exact case
+ that directive handles.
 
 5. =CVMFS_CACHE_BASE= is =/var/lib/cvmfs= by default and the quota is
  4000 MB. Move the cache or lower the quota, and set

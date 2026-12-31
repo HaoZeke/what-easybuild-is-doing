@@ -36,7 +36,7 @@ The stage names come from the pipeline documentation ReFrame 4.10:
 | Stage | What it does |
 |---+---|
 | setup | partition, environment, stage path, job descriptor |
-| compile | copy sources, build. No‑op on a run‑only test |
+| compile | copy sources, build. No-op on a run-only test |
 | run | write the job script, submit it |
 | sanity | run the sanity function against the output |
 | performance | extract figures of merit, compare to references |
@@ -51,7 +51,7 @@ Each test is instantiated regardless of its suitability for the current system.
 After loading, the framework filters tests using system, environment and command-line criteria, and then *clones* each remaining test for every (partition, environment) combination.
 That clone is the test case.
 The original object is not scheduled for execution.
-Work performed in =__init__= or a post‑init hook executes for tests that will later be skipped, as noted on the pipeline page.
+Work performed in =__init__= or a post-init hook executes for tests that will later be skipped, as noted on the pipeline page.
 Expensive setup should be placed in =setup= or a later stage, not during construction.
 =init= does not constitute a pipeline stage.
 Hooks may still attach to it (=@run_after('init')=).
@@ -104,7 +104,7 @@ It includes queue time.
 It does not represent the binary's runtime.
 * Hooks
 A method decorated with =@run_before('run')= or =@run_after('setup')= executes at that edge.
-The official tutorial and the EESSI mixin place the machine‑dependent numbers in hooks instead of the class body.
+The official tutorial and the EESSI mixin place the machine-dependent numbers in hooks instead of the class body.
 The class body is evaluated at load time before =current_partition= exists.
 #+begin_src python
 @run_after('init')

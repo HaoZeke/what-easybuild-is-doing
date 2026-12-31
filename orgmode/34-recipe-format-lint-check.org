@@ -60,7 +60,7 @@ eb-stack recipe check \
 eb-stack ports a recipe. eb-stack bumps the =lint= component. eb-stack bumps the =check= component. eb-stack skips the =format= component.
 The three components are not aliases.
 * Format rewrites physical lines
-The =recipe format= performs deterministic physical‑line wrapping.
+The =recipe format= performs deterministic physical-line wrapping.
 Nothing else changes.
 Product configuration, source selection, checksums, patches and sanity paths remain as authored.
 #+begin_example
@@ -70,7 +70,7 @@ eb-stack recipe format RECIPE.eb --out FORMATTED.eb
 #+end_example
 Omit =--out= to rewrite the file in place.
 Use =--dry-run= to print the wrapping while leaving the file unchanged.
-E501 in EasyBuild style indicates the line‑length warning that this command resolves.
+E501 in EasyBuild style indicates the line-length warning that this command resolves.
 The =mechanical= residual from Inspect is "the emitter wrapped a list past the column".
 The output does not correspond to =eb --check-style=.
 The output does not reflect an opinion about =configopts=.
@@ -118,10 +118,10 @@ say whether it rewrites the =.eb=.
  with no break point, or a finding format does not own).
 
 3. =recipe check= against the robot. It does not rewrite. The
- overlay or the stack policy is what changes, not the wrapping.
+ overlay or the stack policy changes rather than the wrapping.
 
 4. =recipe check --require-configopt FLAG=. It does not rewrite.
- The flag is a check, not an edit.
+ The flag checks without editing.
 #+end_solution
 #+end_exercise
 
@@ -137,7 +137,7 @@ eb-stack, HaoZeke/eb-stack, read 2026-09-11:
 #+end_detail
 
 #+begin_keypoints
-- =recipe format= rewrites physical lines and nothing else.
+- =recipe format= rewrites physical lines alone.
 - =recipe lint= reports the same surface and does not write.
 - =recipe check= is the robot and metadata gate. A missing
  dependency stays a missing dependency.
