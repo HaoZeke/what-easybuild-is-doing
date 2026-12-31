@@ -141,6 +141,7 @@ epub_exclude_files = [
     "_static/eb-ask-external.json",
     "_static/vangrail-kernel.js",
     "_static/vangrail_kernel.wasm",
+    "_static/vangrail-LICENSE.txt",
     # Annotations need a browser to store them in.
     "_static/eb-annotate.css",
     "_static/eb-annotate.js",
