@@ -39,6 +39,9 @@ clean = { cmd = "rm -rf build source/*.rst source/**/*.rst 2>/dev/null; true" }
 # Reading is not building: this pulls the rendered book off the build host and
 # serves it here. It never invokes sphinx.
 serve = { cmd = "bash scripts/serve.sh", description = "fetch the rendered book from the build host and serve it locally" }
+# Fetch the Git remotes in ask-sources.toml into the gitignored cache
+# named by .ask-cache, then chunk them. --offline reuses the cache.
+ask-ingest = { cmd = "python3 scripts/ingest_ask_sources.py", description = "fetch EasyBuild, EESSI and eb-stack and chunk them into the Ask pack" }
 
 [environments]
 docs = { features = ["docs"] }

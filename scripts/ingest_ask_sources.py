@@ -20,7 +20,6 @@ import re
 import subprocess
 import sys
 import tomllib
-from datetime import date
 from fnmatch import fnmatch
 from pathlib import Path
 
@@ -56,9 +55,8 @@ def expand(path: str) -> Path:
     return Path(path).expanduser().resolve()
 
 
-def default_cache_root() -> Path:
-    stamp = date.today().strftime("%Y-%m")
-    return expand(f"~/var/scratch/{stamp}/eb-ask-cache")
+def default_cache_root(book: Path) -> Path:
+    return book / ".ask-cache-store"
 
 
 def read_pointer(book: Path) -> Path | None:
@@ -86,7 +84,7 @@ def resolve_cache(book: Path, override: str | None) -> Path:
     elif os.environ.get("ASK_CACHE"):
         cache = expand(os.environ["ASK_CACHE"])
     else:
-        cache = read_pointer(book) or default_cache_root()
+        cache = read_pointer(book) or default_cache_root(book)
     cache.mkdir(parents=True, exist_ok=True)
     if read_pointer(book) != cache:
         write_pointer(book, cache)
@@ -351,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "version": 1,
         "n": len(all_chunks),
-        "cache": str(cache),
+        "cache": POINTER_NAME,
         "revs": revs,
         "chunks": all_chunks,
     }

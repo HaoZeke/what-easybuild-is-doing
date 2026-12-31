@@ -68,9 +68,10 @@ EESSI-extend passes =--filter-deps= with the packages the compatibility layer al
 For 2026.06 the list starts =binutils,bzip2,DBus,flex,gettext= and includes =ncurses=, =XZ= and =zlib=.
 A filtered dependency is never built and never loaded.
 The build takes the compatibility layer's copy instead.
-That makes a build inside EESSI a weak test of an easyconfig's dependency list.
-A missing =binutils= or =zlib= goes unnoticed, because EESSI would have filtered it anyway.
-The same easyconfig then fails on a site whose own =as= or =libz= is older.
+Suppose an easyconfig omits =zlib=.
+Inside EESSI the build finds the same =libz= it would have found with =zlib= in the dependency list.
+The omission may first show up at a site with an older =libz=.
+The same applies to =binutils= and the assembler =as=.
 [[file:15-build-dependencies-are-not-dependencies.org][Build dependencies are not dependencies]] walks through one such failure.
 
 *The software layer* is EasyBuild output.
