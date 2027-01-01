@@ -55,7 +55,7 @@ The distinction is exact.
 The 1 December 2025 design session enumerated ten goals on slides 3 and 4.
 Goal 4 reads "Avoid wasting scarce build resources".
 The quoted human-trigger sentence comes from the *Build/Deploy/Ingest Strategy* decision (PDF page 12).
-The sentence is not a numbered goal.
+The sentence sits outside the numbered goals.
 The quoted text states "as much as possible automatic but human involvement required to trigger certain actions (build, transfer, ingest)".
 A comment initiates a build.
 A label initiates a deploy.
@@ -70,7 +70,7 @@ an =.ini= file, and installed on =software-layer=,
 Caspar van Leeuwen's 1 June 2026 webinar opens with a site.
 Three processes match those run by EESSI.
 *Smee* provides webhook relay.
-GitHub cannot reach a login node.
+GitHub has no direct route to a login node.
 =smee.io= (or site-hosted smee) channel provides webhook URL for GitHub App.
 Smee client on login node forwards events to =127.0.0.1:3000=.
 #+begin_example
@@ -86,18 +86,18 @@ The *job manager* runs a cron-style loop, started with =./job_manager.sh=.
 It releases held Slurm jobs, watches them, and writes =SUCCESS= or =FAILURE= back on the pull request from =bot/check-result.sh=.
 The 22 June 2026 revisit lists those three as a shortcoming of the current bot, together with =.ini= config, Slurm-only, GitHub-only, a fixed build-check-test-check pipeline, and no status page.
 They also form the architecture that runs today.
-The rewrite ("CPU") does not build =software.eessi.io=.
+The rewrite ("CPU") sits outside production =software.eessi.io= builds.
 Interaction is a GitHub App that reads structured commands in comments and labels.
 No CI workflow file or external CLI is involved.
 The execution backend is an HPC cluster, one bot instance per site.
-GitHub-hosted runners are not the builders.
+GitHub-hosted runners stay out of the build farm.
 =for:= and =on:= are separate (see below).
 The bot defines an interface.
 The *target repository* owns [[https://github.com/EESSI/software-layer-scripts/blob/main/bot/build.sh][scripts/bot/build.sh]] and [[https://github.com/EESSI/software-layer-scripts/blob/main/bot/test.sh][scripts/bot/test.sh]].
-Builds run in a container so =/cvmfs= is writable, the view inside is controlled, and a machine that does not mount EESSI natively can still build.
+Builds run in a container so =/cvmfs= is writable, the view inside is controlled, and a machine without a native EESSI mount can still build.
 * The comment language
 Instructions start with =bot:=.
-=bot: help= and =bot: show_config= do not initiate work.
+=bot: help= and =bot: show_config= only print status without initiating work.
 The command that initiates work is from bot 0.9.0:.
 #+begin_example
 bot: build for:arch=x86_64/amd/zen4
@@ -129,11 +129,10 @@ Partial matching does *not* apply to =for:=.
 
 A node type that the instance config declares as having a GPU is allocated only when =accel== is also passed.
 Otherwise =on:arch=x86_64/amd/zen4= would land on a GPU zen4 node when a CPU-only zen4 node was the intent.
-Several instructions may share one comment, one per line.
-A first build usually targets one architecture, and the full matrix comes later.
+Multiple instructions may share one comment, one per line.
+A first build commonly targets one architecture, and the full matrix comes later.
 The building-software page says so.
-Permission to comment =bot: build= is a configured allow-list.
-Permission to deploy is also a configured allow-list.
+Both =bot: build= and deploy permissions are controlled by configured allow-lists.
 #+ATTR_EB: :id EB-Bot-1 :title What this comment starts
 #+begin_exercise
 A maintainer posts this on a software-layer pull request:
@@ -168,7 +167,7 @@ A job starts only when the same comment lacks =accel== on a site with a GPU-only
 #+end_exercise
 
 * The 33-line script is a pin
-=software-layer/bot/build.sh= is not the build.
+=software-layer/bot/build.sh= is a pin rather than the build script itself.
 It pins the scripts repository.
 It keeps a software-layer pull request from drifting unnoticed away from the scripts that EESSI 2025.06 runs.
 #+begin_example
@@ -198,12 +197,12 @@ After the build, resumes the same tmpdir.
 Runs =create_tarball.sh= to produce =eessi-<ver>-software-<os>-<arch-with-hyphens>[-<accels>]-<timestamp>.tar.zst=.
 [[https://github.com/EESSI/software-layer-scripts/blob/main/EESSI-install-software.sh][EESSI-install-software.sh]] needs a =[0-9]*.diff= in the working directory.
 That is the pull request patch.
-Without it the script cannot decide which easystack files changed.
+Without it the script lacks the diff needed to select changed easystack files.
 Reproducing a failure locally is the same chain: container, prefix, =configure_easybuild=, the =.diff=, then either the full script or =eb --easystack <file> --robot=.
 Reading a failed build's log-reading applies once that job has failed.
 The debugging-failed-builds page is the operator's version of the same walk.
 * From artefact to module
-Green jobs do not constitute modules.
+A green job stops short of publishing a module.
 The job manager comment displays tarball contents.
 Users with deploy permission add the =bot:deploy= label.
 The event handler on =software-layer= executes =eessi-upload-to-staging= and places the tarball and a metadata file into an S3 bucket.
@@ -215,7 +214,7 @@ Re-executing the workflow after ingest changes the status to green and merges th
 Sites that follow Caspar's webinar omit =staging_bundles=.
 A script on the site Stratum-0 lists the bucket, downloads objects, optionally verifies a signature, calls =filesystem-layer/scripts/ingest-tarball.sh=, updates Lmod caches, and moves the tarball for single ingestion.
 The demo concludes with =module load Biopython/1.86-gfbf-2025b= resolving under =/cvmfs/software.caspar.nl/versions/2025.06/...= while =python= continues to be provided by =software.eessi.io=.
-Approach 2 targets EESSI's dependencies, the site's CVMFS repository, the same bot, and the same scripts.
+Approach 2 targets EESSI's dependencies, the site's CernVM-FS repository, the same bot, and the same scripts.
 #+ATTR_EB: :id EB-Bot-2 :title Order the pipeline
 #+begin_exercise
 These events all happened for one software-layer pull request. Put
@@ -235,15 +234,17 @@ human with a configured permission.
 #+begin_solution
 9, 4, 1, 8, 6, 3, 7, 5, 2.
 
-9 is the contribution. 4 is the first human permission (build
-allow-list). 1 is the event handler; 8 is the job, which cannot run
-before the job exists. 6 is the job manager. 3 is the second human
-permission (deploy allow-list). 7 is the upload that 3 triggers. 5
-is the third human step (ingest). 2 is CI after the bytes are on
-the Stratum-0; it cannot go green before 5.
+Step 9 opens the contribution, followed by step 4 (the first human
+permission on the build allow-list). The event handler runs at step 1 so
+the job at step 8 has a held Slurm job to execute. After the job manager
+posts step 6, step 3 applies the second human permission (deploy
+allow-list) to trigger the S3 upload at step 7. Step 5 is the third human
+permission (ingest onto Stratum-0), which must finish before CI turns
+green at step 2.
 
-Opening the pull request does not start 1. A green local
-=EESSI-extend= build does not replace 6. 6 does not replace 5.
+Opening the pull request leaves step 1 untriggered; a green local
+=EESSI-extend= build stays separate from step 6, and step 6 stays
+separate from step 5.
 #+end_solution
 #+end_exercise
 
@@ -267,15 +268,15 @@ Talks:
  ([[https://www.eessi.io/docs/training-events/2026/EESSI-happyhour-2026-017-EESSI-bot.pdf][EESSI-happyhour-2026-017-EESSI-bot.pdf]]): three processes
  (smee, event handler, job manager); ~30k installations; current
  shortcomings; the rewrite is not what is running.
-- Caspar van Leeuwen, Bob Dröge and Pedro Santos Neves, *Using
- EESSI as a base for a central software stack*, MultiXscale
- webinar, 2026-06-01: smee URL, GitHub App registration,
- =app.cfg=, the three start scripts, =bot: show_config=, a
- =for:arch= build of Biopython into =software.caspar.nl=,
- =ingest_tarballs.sh= on the Stratum-0.
-- Lara Peeters and Kenneth Hoste, *Building software on top of
- EESSI + contributing*, 2026-05-04: the workflow diagram this
- page's pipeline is.
+- The 2026-06-01 MultiXscale webinar is by Caspar van Leeuwen, Bob Dröge
+ and Pedro Santos Neves (*Using EESSI as a base for a central software
+ stack*): it covers the smee URL, GitHub App registration, =app.cfg=,
+ the three start scripts, =bot: show_config=, a =for:arch= build of
+ Biopython into =software.caspar.nl=, and =ingest_tarballs.sh= on the
+ Stratum-0.
+- The 2026-05-04 webinar is by Lara Peeters and Kenneth Hoste (*Building
+ software on top of EESSI + contributing*), supplying the workflow
+ diagram behind this page's pipeline.
 
 Code, read 2026-09-11:
 [[https://github.com/EESSI/software-layer/blob/main/bot/build.sh][EESSI/software-layer/bot/build.sh]] and

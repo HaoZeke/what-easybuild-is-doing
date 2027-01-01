@@ -35,11 +35,11 @@
 1. Install one package on top of EESSI into an operator-chosen prefix
  with =EESSI-extend=, and say why that prefix contains a
  microarchitecture.
-2. Tell Approach 1 (shared filesystem) from Approach 2 (site CVMFS
+2. Tell Approach 1 (shared filesystem) from Approach 2 (site CernVM-FS
  plus the bot), and say which extra moving parts the second one
  adds.
 3. Point NVIDIA drivers, a full CUDA SDK, and an ABI-compatible site
- MPI at the paths EESSI actually searches.
+ Message Passing Interface (MPI) at the paths EESSI actually searches.
 #+end_objectives
 
 #+begin_prerequisites
@@ -51,21 +51,20 @@
  bot, pointed at a different repository.
 #+end_prerequisites
 EESSI provides a shared software stack.
-A site may have software EESSI does not provide.
+A site may have software absent from EESSI.
 Examples are a closed-source licence, software not yet on the tree, and software tuned for a specific fabric.
 A webinar on 1 June 2026 by Caspar van Leeuwen and Bob Dröge addresses that situation.
 The official =host_injections= page lists four bullets and a symlink.
 The webinar describes two approaches, two live clusters, and the variables that enable a login session to see both trees.
 * Why a site builds at all
-Three reasons appear on the webinar's motivation slide.
-They are not the same job.
-*Licensed software* cannot go in =software.eessi.io=.
+Three distinct jobs appear on the webinar's motivation slide.
+*Licensed software* stays out of =software.eessi.io=.
 It may also be limited to a subset of the site's users.
 *Software that is not on the tree yet* is a time problem.
 Waiting for the bot on every architecture is the right path into EESSI (pages 30 and 31).
 It is the wrong path for a group that needs the binary this week.
 *Custom installations* are the fabric, the licence server, the site MPI.
-Those cannot be expressed as an easyconfig that EESSI would accept.
+Those resist expression as an easyconfig that EESSI would accept.
 They are facts about the machine.
 * Approach 1: EESSI-extend into a shared filesystem
 The inexpensive approach.
@@ -92,7 +91,7 @@ Setting the prefix later has no effect.
 That matches the load-time rule for EESSI, somebody else's stack's =EESSI_USER_INSTALL=.
 
 Both =EESSI_SITE_INSTALL= and =EESSI_CVMFS_INSTALL= are exclusive of =EESSI_USER_INSTALL= and =EESSI_PROJECT_INSTALL=.
-User and project can be set together; site and CVMFS cannot.
+User and project can be set together; site and CernVM-FS cannot.
 
 The webinar repeats the page-11 warning, applied to a site prefix: =EESSI-extend= performs native optimisation and installs into a prefix named for the host architecture.
 The Hábrók zen3 modules remain invisible on a zen4 node until the same =eb= is executed there.
@@ -106,9 +105,7 @@ A site CernVM-FS config of
 # /etc/cvmfs/domain.d/eessi.io.local
 EESSI_HOST_INJECTIONS=/shared_fs/path/to/host/injections/
 #+end_example
-Running =cvmfs_config reload= makes that tree behave as if it were inside the repository.
-It does not write to the repository.
-It does not invalidate a signature.
+Running =cvmfs_config reload= exposes that tree inside the repository path while keeping the repository read-only and every signature valid.
 Different node types may point the symlink at different directories.
 Two GPU partitions with drivers in different places need two
 =EESSI_NVIDIA_OVERRIDE_DEFAULT= targets in 2025.06, not two
@@ -122,12 +119,12 @@ The cons of Approach 1 are the ones the webinar lists.
 The procedure is manual.
 A shared filesystem is a worse startup path than CernVM-FS.
 For a few packages on one cluster it is enough.
-A container is available when the host is not a safe build environment.
+A container is available when the host is unsafe as a build environment.
 Run =eessi_container.sh -b $EESSI_SITE_SOFTWARE_PREFIX= to get the same four exports and module loads inside.
 * Approach 2: the bot, pointed at a site repository
 The webinar's second half covers the bot as three processes and a comment aimed at a different CernVM-FS name.
 The quoted goal is to build using dependencies from EESSI.
-The build occurs in a CVMFS repository of our own.
+The build occurs in a CernVM-FS repository of our own.
 The build uses the EESSI build bot.
 The same build scripts from =software-layer-scripts= are used.
 The "what we need" slide adds a site Stratum-0 and, in production, Stratum-1 servers and proxies.
@@ -152,21 +149,20 @@ which python
 #+end_example
 The site module is the EESSI interpreter.
 It fulfills the entire purpose.
-A site ingest does not require =EESSI/staging_bundles=.
+A site ingest works without =EESSI/staging_bundles=.
 =ingest_tarballs.sh= lists the bucket, downloads the contents, optionally verifies a signature, calls =filesystem-layer/scripts/ingest-tarball.sh=, regenerates nested catalogs, and remounts.
 Nested catalogs follow the EESSI =.cvmfsdirtab= pattern.
 Each installation contains one catalog.
-The Stratum-0 cannot employ the automounter.
+The Stratum-0 must mount statically instead of using the automounter.
 =software.eessi.io= is mounted from =fstab= when the ingest script requires EESSI's Lmod to rebuild caches.
 Rebuilds on a site repository use the same =rebuilds/= directory.
 An easystack is the list the bot will build.
 The scripts include the =--rebuild= option.
-Removal is a Stratum-0 transaction and an Lmod cache rebuild; a bot comment cannot do it.
+Removal requires a Stratum-0 transaction and an Lmod cache rebuild rather than a bot comment.
 * Drivers, CUDA and an ABI-compatible MPI
 Three items are added *into* the injection tree by a site, even if the remaining site stack resides in the prefix recommended by Approach 1.
 The runtime includes *NVIDIA drivers*.
-The driver is bound to the host kernel.
-It cannot be distributed in the repository.
+The driver is bound to the host kernel and stays outside the repository.
 For EESSI 2025.06 and later the compatibility-layer linker searches.
 #+begin_example
 /cvmfs/software.eessi.io/versions/<ver>/compat/<os>/<arch>/lib/nvidia
@@ -191,7 +187,7 @@ The official GPU page states that "ROCm support is not yet available".
 The live 2025.06 catalogs already include =gfx*= trees.
 The page represents the missing component.
 *A full CUDA SDK*, compile time.
-The CUDA and cuDNN packages in the repository are runtime-only; the EULA prohibits redistribution of =nvcc=.
+The CUDA and cuDNN packages in the repository are runtime-only; the End User License Agreement (EULA) prohibits redistribution of =nvcc=.
 =install_cuda_and_libraries.sh= installs the missing components into the injection tree via EasyBuild, restoring symlinks such as
 #+begin_example
 .../software/CUDA/12.1.1/bin/nvcc ->
@@ -200,13 +196,13 @@ The CUDA and cuDNN packages in the repository are runtime-only; the EULA prohibi
 The installer account is not root.
 EasyBuild runs as non-root unless =EASYBUILD_ALLOW_USE_AS_ROOT_AND_ACCEPT_CONSEQUENCES= is set.
 The GPU page recommends changing ownership of the injection directory.
-*Site MPI.* EESSI's OpenMPI does not know a site fabric.
-An ABI-compatible replacement is placed where the RPATH of the EESSI binaries already points.
+*Site MPI.* EESSI's OpenMPI knows nothing of a site fabric.
+An ABI-compatible replacement sits where the =RPATH= of the EESSI binaries already points.
 The Slingshot-11 write-up places OpenMPI 5.x for 2023.06 on Grace:
 #+begin_example
 /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/aarch64/nvidia/grace/rpath_overrides/OpenMPI/system/lib
 #+end_example
-The EESSI GROMACS and the EESSI OSU benchmarks retain their module names.
+The EESSI GROMACS and the EESSI Ohio State University (OSU) benchmarks retain their module names.
 The libraries they resolve at runtime are those provided by the site.
 No package above MPI is rebuilt.
 That is true only if the replacement is ABI-compatible with the EESSI OpenMPI that the rest of the tree was linked against.
@@ -219,7 +215,7 @@ $EESSI_CVMFS_REPO/host_injections/$EESSI_VERSION/software/$EESSI_OS_TYPE/$EESSI_
 The initial version is architecture-independent.
 The subsequent version lacks architecture independence.
 Version 2023.06 provides Lmod 8.7.30.
-Lmod 8.7.30 cannot register two =load= hooks.
+Lmod 8.7.30 accepts only one =load= hook.
 The site file merges =eessi_load_hook= with the site function into a single registration.
 Lmod 8.7.35 and newer are able to register both.
 * What a login session has to export
@@ -240,9 +236,9 @@ A login loads EESSI and shows =/software/versions/2025.06/.../modules/all= next 
 The webinar names =EESSI_MODULE_STICKY= and =EESSI_MODULE_FAMILY_NAME= as the other two variables.
 These variables make the EESSI module sticky.
 They enable coexistence with a second, incompatible site stack.
-Licensed software that only some users may run is identified as a poor fit for a site CVMFS repository.
+Licensed software that only some users may run is identified as a poor fit for a site CernVM-FS repository.
 The setting =CVMFS_CLAIM_OWNERSHIP=no= preserves ownership.
-A container can override it, so ownership is not a security boundary.
+A container can override it, leaving ownership outside any security boundary.
 The webinar proposes keeping those installations on the shared filesystem of Approach 1.
 #+ATTR_EB: :id EB-Site-1 :title Which prefix, which variable
 #+begin_exercise
@@ -266,10 +262,10 @@ result is in the site prefix.
  =$EESSI_SITE_SOFTWARE_PATH= ends in =.../x86_64/amd/zen3= and
  that =eb --show-config= reports that path as =installpath=.
 
-2. Not a prefix variable. =EESSI_NVIDIA_OVERRIDE_DEFAULT= in the
- CernVM-FS config, =cvmfs_config reload=, then re-run
- =link_nvidia_host_libraries.sh=. Check =deviceQuery= from
- =CUDA-Samples= on *that* node. 2023.06 would have used
+2. This uses a CernVM-FS config variable rather than a prefix variable:
+ set =EESSI_NVIDIA_OVERRIDE_DEFAULT= in the CernVM-FS config, run
+ =cvmfs_config reload=, then re-run =link_nvidia_host_libraries.sh=. Check
+ =deviceQuery= from =CUDA-Samples= on *that* node. 2023.06 would have used
  =EESSI_HOST_INJECTIONS= instead.
 
 3. The replacement libraries go in
@@ -300,11 +296,9 @@ EESSI_HOST_INJECTIONS=/shared/eessi-inject
 =link_nvidia_host_libraries.sh= executed last year targeting 2023.06.
 Users switched to =EESSI/2025.06=.
 CUDA applications fail to locate =libcuda.so=.
-Identify the cause of the success on 2023.06 and the failure on 2025.06.
-Identify the addition to the CernVM-FS config.
-Identify the component that is re-run.
-Determine the number of injection trees for two GPU partitions with drivers in different directories.
-Determine the location where the difference is expressed.
+1. Explain why 2023.06 succeeded while 2025.06 failed.
+2. Name the line to add to the CernVM-FS config and the script to re-run.
+3. State how many injection trees two GPU partitions with distinct driver directories require, and where that difference is expressed.
 #+begin_solution
 1. 2023.06's linker search path for NVIDIA is under
  =host_injections=, which =EESSI_HOST_INJECTIONS= aims. 2025.06
@@ -323,8 +317,7 @@ Determine the location where the difference is expressed.
 3. Two =EESSI_NVIDIA_OVERRIDE_DEFAULT= targets, one per GPU
  partition, then =cvmfs_config reload= and
  =link_nvidia_host_libraries.sh= on each. 2025.06 drivers live
- under =compat/.../lib/nvidia=. They do not use a second
- =EESSI_HOST_INJECTIONS= tree.
+ under =compat/.../lib/nvidia=, leaving =EESSI_HOST_INJECTIONS= unchanged.
 #+end_solution
 #+end_exercise
 
@@ -375,9 +368,9 @@ on EESSI]],
  repository. The webinar recommends the owned prefix over
  stuffing everything into the =host_injections= symlink.
 - 2025.06 aims NVIDIA driver symlinks with
- =EESSI_NVIDIA_OVERRIDE_DEFAULT=. 2023.06 used
- =EESSI_HOST_INJECTIONS=. They are not interchangeable.
+ =EESSI_NVIDIA_OVERRIDE_DEFAULT=, whereas 2023.06 used
+ =EESSI_HOST_INJECTIONS=; each version reads only its own variable.
 - A site MPI that is ABI-compatible with EESSI's OpenMPI goes in
- =rpath_overrides/OpenMPI/system/lib=. The modules above MPI do
- not get rebuilt.
+ =rpath_overrides/OpenMPI/system/lib=, keeping every module above MPI
+ intact without rebuilds.
 #+end_keypoints

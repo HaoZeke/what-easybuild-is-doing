@@ -1,4 +1,4 @@
-#+TITLE: An easyconfig is Python
+#+TITLE: Python evaluates every easyconfig
 #+OPTIONS: toc:nil num:nil
 #+begin_export rst
 .. figure:: _static/diagrams/01-an-easyconfig-is-python-2.svg
@@ -68,7 +68,7 @@ The file reads like YAML: names on the left, values on the right, no functions, 
 Line seven breaks that reading.
 =SYSTEM= has no quotes.
 =moduleclass= has quotes.
-That does not follow house style.
+That contrast reflects Python evaluation rather than house style.
 EasyBuild executed this file as Python.
 =SYSTEM= was already a variable in the evaluation namespace.
 Visibility of =SYSTEM= makes much of the rest of EasyBuild stop being folklore.
@@ -80,8 +80,7 @@ The other was typed.
 * Why that distinction earns its place in this page
 EasyBuild executes an easyconfig in a prepared namespace.
 The namespace carries the set of names the file is allowed to use.
-The token =SYSTEM= on line seven is not a keyword.
-The token =SYSTEM= on line seven is not a string.
+The token =SYSTEM= on line seven is a pre-populated namespace variable rather than a keyword or string.
 EasyBuild puts the value ={'name': 'system', 'version': 'system'}= in the namespace before evaluating the file.
 The value lacks quotes while =moduleclass= includes them.
 One is a variable.
@@ -90,7 +89,7 @@ Running the sample at the top returns a model.
 =toolchain= comes out as a structure with a name and a version.
 The text =SYSTEM= is gone by then.
 The last two lines of that output are the toolchain name and the derived easyblock class.
-The file does not name an easyblock.
+The file omits an =easyblock= line.
 The model reports the EasyBuild name that will be derived anyway.
 That forms the rest of this page.
 The same fact explains a later common confusion.
@@ -124,7 +123,7 @@ Change the version.
 Observe it move.
 Every value derived from it moves with it.
 That is the whole of templating.
-The one that does not resolve is =%(mapped_arch)s=.
+The one template that stays unresolved here is =%(mapped_arch)s=.
 Nothing in the file sets =mapped_arch=.
 On a cluster it resolves anyway.
 It resolves to =amd64= on x86-64.
@@ -147,8 +146,7 @@ Xerces-C++
 Python-bundle-PyPI
 #+end_src
 =EB_code_minus_server=.
-The hyphen became the literal word =minus=.
-That is not a joke at EasyBuild's expense.
+The hyphen became the literal word =minus= for a real engineering reason rather than a quirk.
 It answers a real problem.
 Class names must be valid Python identifiers.
 Package names are not valid Python identifiers.
@@ -201,14 +199,11 @@ An error is raised for any architecture that is neither x86-64 nor aarch64.
 The install step defaults to copying the unpacked tree into place.
 =code-server --help= is run as a sanity check.
 The install is incomplete until the binary has run.
-The easyconfig does not contain any of that.
-The name implies all of it.
-* What happens when the class does not exist
+The easyconfig omits all of those steps; the name implies them.
+* When the class is missing
 Guess before reading on.
 The first answer is wrong, and it is the wrong answer that gets carried around.
-That answer: EasyBuild falls back to something generic, =ConfigureMake= being the usual guess, and tries =./configure && make && make install=.
-It does not.
-EasyBuild has no default.
+EasyBuild has no default fallback to a generic easyblock such as =ConfigureMake=, even though many readers expect it to run =./configure && make && make install=.
 If no =easyblock= is given and no software-specific class can be imported, the build stops:
 #+begin_example
 No software-specific easyblock 'EB_example' found for example
@@ -219,7 +214,7 @@ The parameters =error_on_missing_easyblock= and =error_on_failed_import= are not
 The only caller that passes false is the *extensions* machinery.
 Falling through to a generic extension handler is the correct behaviour in that context.
 Reversing that description yields a tool.
-A missing =easyblock= line does not indicate a shrug.
+A missing =easyblock= line is an explicit claim rather than a shrug.
 It positively claims that a software-specific easyblock exists.
 In the sample at the top of this page, the missing line reports that =code_server.py= is present before any search occurs.
 An easyconfig that *does* specify =easyblock = 'ConfigureMake'= is not verbose.
@@ -266,7 +261,7 @@ The checksum was verified against the archive.
 Patching, the toolchain, and every build dependency were fine.
 Every expected check had already succeeded.
 
-A required path does not exist.
+A required path is missing.
 The error names the *consequence*.
 Something looked for =qmcpack-4.4.0/qmcpack= and did not find it.
 The message reports only that missing path.
@@ -280,12 +275,12 @@ The easyconfig was built from a git checkout, and EasyBuild archives a clone und
 The line was correct for the old source and incorrect for the new one.
 The change from one to the other says nothing about =start_dir=.
 A complete recipe contains one hole.
-The lint sample names the hole; it does not fill it.
+The lint sample names the hole and leaves it open.
 #+ATTR_EB: :id EB-Python-fade-1 :title Fill the hole the linter names
 #+begin_exercise
 This recipe is otherwise complete. The listing below has no
 =checksums= list. What is the smallest addition that makes that list
-present, and what does that addition still not prove?
+present, and what does that addition still leave unverified?
 
 #+begin_src easyconfig :widget lint :hydrate load
 name = 'code-server'
@@ -297,9 +292,8 @@ moduleclass = 'tools'
 
 #+begin_solution
 A =checksums= list with one sha256, aligned with =sources=. The
-in-page linter then stops reporting the missing list. That does not
-prove the hash is the hash of the archive: verification is a later
-step, on a machine that can fetch the file.
+in-page linter then stops reporting the missing list, while leaving the
+archive's actual hash unverified until a machine fetches the file.
 #+end_solution
 #+end_exercise
 
@@ -322,7 +316,7 @@ Delete the =start_dir= line.
 already puts the sources at the top of =qmcpack-4.4.0/=, which is where
 EasyBuild starts by default, so the parameter has nothing left to say.
 
-What to check first: that no other parameter assumes the old layout.
+What to check first: that no other parameter expects the old layout.
 Patch strip levels and any path naming a subdirectory were written
 against a git checkout archived under the repository's name, and they
 are quiet in exactly the same way. A diff against the previous recipe
@@ -333,18 +327,17 @@ Two observations are relevant.
 Neither concerns QMCPACK.
 First: *An EasyBuild error reports the state it discovered*.
 The assumption underlying that state is absent from the message.
-"Does not exist" is accurate.
+The missing-path report is accurate.
 The interesting fact is the expectation that the path exists.
 That expectation resides in the easyconfig or in the EasyBlock selected by the easyconfig's name.
 Second: *The parameters that break on a version bump describe the source layout*.
 The software's own requirements remain unchanged.
 The archive's layout changes.
-A checksum change is prominent.
-A checksum change cannot be ignored.
+A checksum change is prominent and demands attention.
 =start_dir=, patch strip levels, and any subdirectory name are quiet.
 They were correct previously.
 A diff against the prior easyconfig shows them unchanged.
-Unchanged is not the relevant question.
+Staying unchanged answers the wrong question.
 The relevant question is whether they still apply to the archive being unpacked on this run.
 * Three consequences
 An easyconfig is a Python file evaluated in a prepared namespace.

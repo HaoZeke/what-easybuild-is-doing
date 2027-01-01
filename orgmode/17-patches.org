@@ -44,10 +44,9 @@ patches = [
  ('vendored-config.h', 'src/config'),
 ]
 #+end_src
-The first form is a filename.
-EasyBuild locates it next to the easyconfig.
-EasyBuild checks its checksum together with the sources.
-EasyBuild applies it using =patch= within the unpacked source tree.
+The first form is a filename. EasyBuild locates it beside the easyconfig,
+verifies its checksum with the sources, and applies it using =patch= within the
+unpacked source tree.
 The second form is a tuple.
 The tuple performs a different action.
 It *copies* a file into the source tree at the specified path.
@@ -74,7 +73,7 @@ Those paths contain a non-useful prefix.
 =patch -p1= removes one leading directory component.
 It searches for =src/main.F=.
 =patch -p0= searches for =vasp.6.5.1/src/main.F=.
-EasyBuild does not automatically use =-p1= as the default.
+EasyBuild leaves the strip level unset unless an integer is supplied.
 When no integer is supplied, =apply_patch= infers the strip level from the =+++= paths relative to the unpacked tree.
 =git diff= output is typically applied with =-p1=.
 Specifying an integer sets the strip level explicitly.
@@ -90,7 +89,7 @@ Switching from a git checkout to a release tarball changes the number of leading
 =patch= matches based on context, not line numbers.
 =patch= applies a moved hunk and reports the offset.
 =patch= applies a fuzzy hunk, matches approximately, and reports that too.
-Both are usually correct and occasionally catastrophic.
+Both often match cleanly and occasionally corrupt the file.
 A hunk can apply to the wrong function when surrounding lines are similar.
 A patch that applies with offsets against a new version says nothing about correctness.
 This indicates that =patch= found a plausible location.
@@ -124,8 +123,8 @@ output says:
 #+begin_solution
 It has told you that it found a place where the context matched, 87 lines
 from where the patch expected it. It has not told you that the place it
-found is the place you meant. Context matching does not know what a
-function is for.
+found is the place you meant. Context matching inspects surrounding lines
+without knowing what a function does.
 
 Read the patched file. Find the hunk in =src/kernel.c= at its new
 location and check that the surrounding code is the code the patch was
@@ -138,14 +137,14 @@ add a header to the patch that states what it fixes and linking the issue or
 pull request, so the next person can answer this question without
 archaeology.
 
-Either way, write the answer in the commit message. A patch that survives
-a bump
-looked, are indistinguishable a year later, and only one of them is safe.
+Either way, record the commit answer for every patch path inside the unpacked
+archive. Reviewed patches and unreviewed patches are identical a year later,
+yet only the reviewed patch is safe.
 #+end_solution
 #+end_exercise
 
 #+begin_keypoints
-- A patch is a claim about a file at a path inside the unpacked archive.
-- The search is for a name, not for a hunk. A moved file is a missed patch.
-- The level is how many path components to strip, not a quality score.
+- A patch is a claim about a file at a specific path inside the unpacked archive.
+- Patch lookup matches filenames before hunks, so a moved file becomes a missed patch.
+- The strip level counts leading path components to remove from the diff header.
 #+end_keypoints

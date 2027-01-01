@@ -52,12 +52,12 @@ This count excludes the additional multiplication by partitions and environments
 =parameter= defines a suite dimension.
 Each =parameter= value maps to a distinct test case.
 Suite name sets when suite loads.
-Command line cannot modify the list.
+The command line leaves the parameter list fixed.
 Filtering cases allowed only with =--name= or =--tag=.
 =variable= is a field on each case.
 =variable= has a default value.
 =variable= can be overridden on the command line with =-S name=value=.
-=variable= does not cause any multiplication.
+=variable= leaves the case count unchanged.
 #+begin_src python
 import reframe as rfm
 import reframe.utility.sanity as sn
@@ -128,9 +128,9 @@ systems, and =nsteps = variable(int, value=10000)=. The
 configuration has two CPU partitions and one =default=
 environment. Determine how many test cases =reframe -l= prints, which of the three knobs =-S nsteps=1000= changes, and whether that changes the count.
 #+begin_solution
-3 x 2 x 2 x 1 = 12. Three modules, two benches, two
-partitions, one environment. =nsteps= is a variable, so it
-does not appear in the product. =-S nsteps=1000= changes the
+3 * 2 * 2 * 1 = 12. Three modules, two benches, two
+partitions, one environment. =nsteps= is a variable and stays
+out of the product. =-S nsteps=1000= changes the
 workload in all twelve; the listing still has twelve names.
 #+end_solution
 #+end_exercise
@@ -147,10 +147,9 @@ systems and the =CI= tag on Crambin.
 #+begin_keypoints
 - =parameter= multiplies the suite. =variable= does not; it is
  an overridable default.
-- The product is parameters x partitions x environments. Four
+- The product is parameters * partitions * environments. Four
  small lists become a suite nobody will wait for.
 - Hooks after =init= see one case. Module names and task
  counts are set there.
-- =--tag CI= filters a run. It does not delete the other
- cases from the class.
+- =--tag CI= filters a run while keeping every other case defined on the class.
 #+end_keypoints

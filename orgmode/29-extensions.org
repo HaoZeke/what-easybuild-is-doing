@@ -37,7 +37,7 @@
 - [[file:13-how-a-build-executes.org][How a build executes]]
  is one of the eighteen steps and behaves like one.
 - [[file:18-language-ecosystems.org][Languages that bring their own package manager]] if the extensions in
- question are Python packages, which they usually are.
+ question are Python packages, which is the common case.
 #+end_prerequisites
 An extension is software installed *inside* another installation rather than as a separate module.
 The mechanism consists of the easyconfig parameter =exts_list= and the step =extensions=, the tenth of the eighteen steps.
@@ -101,7 +101,7 @@ Verified against EasyBuild 5.3.1 as installed, in
 | =source_tmpl= | =%(name)s-%(version)s.tar.gz= | the filename to expect |
 | =checksums= | =[]= | |
 | =patches=, =post_install_patches= | =[]= | |
-| =download_instructions= | =None= | what to print when the source cannot be fetched |
+| =download_instructions= | =None= | what to print when fetching the source fails |
 | =nosource= | falsy | for an extension with nothing to download |
 | =github_account= | the parent's | |
 | =start_dir= | =None= | deliberately *not* inherited; see below |
@@ -127,7 +127,7 @@ A misspelled per-extension option in a bundle of two hundred extensions remains 
 This invisibility is the single most useful aspect of this page.
 Alternative parameter names are honoured on input.
 The =install_opts= name works where =installopts= is intended, and real easyconfigs in the upstream repository use it.
-* What an extension does not inherit
+* Parameters reset for each extension
 Configuring an extension initially inherits from its parent, which is convenient, but it is wrong for parameters that describe *the parent's* sources.
 Eight parameters are reset to their defaults first, in [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/extension.py][easybuild/framework/extension.py]].
 #+begin_example
@@ -146,7 +146,7 @@ restore_options = (
 =exts_filter= is a pair =(command, input)=.
 Each half is a template resolved per extension with =%(ext_name)s=, =%(ext_version)s= and =%(src)s=.
 
-Anything that is not a two-element list or tuple is refused.
+EasyBuild refuses any value other than a two-element list or tuple.
 The error message is =exts_filter should be a list or tuple of ("command","input")=.
 
 The framework runs =exts_filter= for two different purposes.
@@ -171,7 +171,7 @@ Two results follow from it being a single mechanism.
 An extension whose =modulename= is =False= produces *no* commands.
 No check runs before and no check runs after.
 
-Setting =modulename= to =False= provides an escape hatch for an extension whose importable name does not exist.
+Setting =modulename= to =False= provides an escape hatch for an extension with no importable name.
 
 =get_modulenames= can return more than one name.
 An extension providing three importable modules gets three commands.
@@ -183,43 +183,42 @@ exts_filter = ("python -c 'import %(ext_name)s'", '')
 #+end_example
 #+ATTR_EB: :id docs-vs-code-exts :title Documentation and code, on extension options :kind discrepancy
 #+begin_detail
-Three behaviours that are in the code and not on the documentation site,
-all read from EasyBuild 5.3.1 as installed on 2026-09-10.
+Three behaviours in the EasyBuild 5.3.1 extension code are absent from the
+documentation site (verified on 2026-09-10).
 
-*=exts_default_options= does not reach every entry.* It is fetched only in
-the branch that has a version, so a bare-string or one-element entry
-receives no options at all. The parameter's own description does not say
-so.
+*=exts_default_options= applies only to versioned entries.* The code
+fetches those defaults inside the branch that carries a version, so a
+bare-string or one-element entry receives no options at all, a rule absent
+from the parameter's own documentation.
 
-*An unknown per-extension option is dropped at =debug= level.* Not a
-warning. The comment above it explains the intent, which is to let an
-easyblock accept keys that apply only to extensions, and the
-cost is that a typo is silent.
+*An unknown per-extension option is dropped at =debug= level without a
+warning.* The source comment explains that this lets an easyblock accept
+extension-only keys, at the cost of silent typos in those options.
 
-*The merge is a shallow =update=.* A per-extension list value replaces the
-default rather than extending it, so an extension that adds one URL loses
-the others.
+*The option merge is a shallow =update=.* A per-extension list value
+replaces the default list rather than extending it, so an extension that
+adds one URL loses the others.
 #+end_detail
 
 #+ATTR_EB: :id sources-29 :title Where this page comes from :kind sources
 #+begin_detail
-Every claim here was read out of EasyBuild 5.3.1 as installed from PyPI
-and checked on 2026-09-10:
+Every extension-option claim on this page comes from EasyBuild 5.3.1
+installed from PyPI and checked on 2026-09-10:
 
-- [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/easyblock.py][easybuild/framework/easyblock.py]]: the =exts_list= branch and the
- =exts_default_options= merge; =skip_extensions= and its sequential and
- parallel forms; the per-extension keys read from the options dict
-- [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/extension.py][easybuild/framework/extension.py]]: =construct_exts_filter_cmds= and
- its template values; =get_modulenames= and the =False= case;
- =Extension.sanity_check_step=; the reset list and the =start_dir=
- comment; the known-versus-unknown parameter loop
-- [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/extensioneasyblock.py][easybuild/framework/extensioneasyblock.py]]: how an easyblock supplies
- a default =exts_filter=
-- [[https://github.com/easybuilders/easybuild-easyblocks/blob/develop/easybuild/easyblocks/generic/pythonpackage.py][easybuild/easyblocks/generic/pythonpackage.py]]: the extra options
- =PythonPackage= contributes, including =use_pip=, =sanity_pip_check=
- and =download_dep_fail=
+- [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/easyblock.py][easybuild/framework/easyblock.py]] contains the =exts_list= branch, the
+  =exts_default_options= merge, =skip_extensions= (sequential and parallel),
+  and the per-extension keys read from the options dict.
+- [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/extension.py][easybuild/framework/extension.py]] defines the =construct_exts_filter_cmds=
+  template values, =get_modulenames= (including =False=),
+  =Extension.sanity_check_step=, the reset list with the =start_dir= comment,
+  and the known-versus-unknown parameter loop.
+- [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/extensioneasyblock.py][easybuild/framework/extensioneasyblock.py]] provides the default
+  =exts_filter= logic on an easyblock.
+- [[https://github.com/easybuilders/easybuild-easyblocks/blob/develop/easybuild/easyblocks/generic/pythonpackage.py][easybuild/easyblocks/generic/pythonpackage.py]] lists the extra options
+  =PythonPackage= contributes, including =use_pip=, =sanity_pip_check=
+  and =download_dep_fail=.
 
-Upstream documentation, for the parameters themselves:
+Upstream documentation for the parameters themselves is in
 [[https://docs.easybuild.io/version-specific/easyconfig-parameters/][the parameter reference]]
 and [[https://docs.easybuild.io/writing-easyconfig-files/][writing easyconfig files]].
 #+end_detail
@@ -256,7 +255,7 @@ Setting =modulename= to =False= disables the import check and allows the build t
  *replaces* the default rather than adding to it, and the default
  =preinstallopts=. =delta= gets neither default. It never reaches the branch that reads them.
 
-2. Nothing, visibly. =instalopts= is not a known parameter, so it is
+2. Nothing, visibly. =instalopts= is an unknown parameter, so it is
  dropped with a =debug= line reading "Skipping unknown custom
  easyconfig parameter". You would see it by running with =--debug= and
  searching the log, which is the only place it appears.

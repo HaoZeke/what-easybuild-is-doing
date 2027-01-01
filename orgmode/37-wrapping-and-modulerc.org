@@ -48,7 +48,7 @@
 #+end_prerequisites
 A pin covers one generation.
 It stays applicable to an easyconfig.
-=dependencies= list does not contain =>=1.14.6=.
+The =dependencies= list rejects range expressions such as =>=1.14.6=.
 The site already provides HDF5 1.14.6.
 Many recipes require 1.14.5.
 Rebuilding those recipes is the pin that matches what was built.
@@ -75,7 +75,7 @@ It also applies at resolve time when configured.
 A site uses this to declare that a particular HDF5 version is close enough without editing many files.
 The same mechanism can be used to misrepresent compatibility when version 1.15 is not considered close enough.
 The book separates these two facts intentionally.
-An easyconfig author does not specify a version range.
+An easyconfig author pins a single exact version.
 A site operator may apply a wrap.
 The rule from "A pin is for one generation" forbidding operators, carets, and tildes governs the file.
 This page addresses the directory tree from which the file is loaded.
@@ -96,18 +96,17 @@ Three situations. Name the mechanism, and say what a user
  against 1.14.6 from now on.
 
 #+begin_solution
-1. =ModuleRC=. =module load HDF5/1.14.5-...= resolves to the
- 1.14.6 module.14.5 is a prefix of 1.14.6. The
- recipe file is unchanged.
+1. =ModuleRC= with =check_version = False= (since 1.14.5 is a sibling patch
+ release rather than a prefix of 1.14.6). =module load HDF5/1.14.5-...=
+ resolves to the 1.14.6 module while the recipe file stays unchanged.
 
-2. The robot does not resolve the build. No 1.14.5 exists
- module and no wrap. =module load= of the old name fails.
+2. The robot stops before building: neither a 1.14.5 module nor a wrap exists,
+ so =module load= of the old name fails.
 
-3. That is a rebuild, or a wrapping-dependencies configuration
- that the site accepts as a lie about the pin. The recipe
- cannot spell that. Changing the pin in the
- easyconfig and rebuilding is the claim that will survive a
- move to another site.
+3. That requires a rebuild, or a wrapping-dependencies configuration that
+ overrides the pin at site level. The recipe syntax omits ranges. Updating the
+ pin in the easyconfig and rebuilding gives a claim that transfers cleanly to
+ another site.
 #+end_solution
 #+end_exercise
 
@@ -128,7 +127,7 @@ Both letters appear to request recursive operation (=-r=) and debug output (=-D=
 A reader who omits =-r= will not obtain recursive behaviour.
 The other dry-run is =--extended-dry-run= / =-x=.
 It prints the build procedure.
-That printout does not replace =-Dr=.
+That printout is distinct from =-Dr=.
 The printed procedure may differ from the real run whenever an EasyBlock branches on files that a dry-run never unpacks.
 #+ATTR_EB: :id EB-Dry-1 :title What -D prints
 #+begin_exercise
@@ -177,5 +176,5 @@ the site tree and the 5.0 dry-run change.
  module.
 - =check_version= default =True= requires the requested version
  to be a prefix of the wrapped one.
-- In EasyBuild 5, =-D= does not imply =-r=. The plan is =-Dr=.
+- In EasyBuild 5, =-D= inspects only the named file and omits =-r=. Pass =-Dr= for the full plan.
 #+end_keypoints

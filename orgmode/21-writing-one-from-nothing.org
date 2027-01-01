@@ -46,7 +46,7 @@ The approach fits when the answer comprises forty files.
 When a result returns, the most economical correct action typically copies it and modifies the version.
 The subject matches [[file:03-a-pin-is-for-one-generation.org][A pin is for one generation]] rather than this page.
 When a conda-forge recipe or a Spack package is available, the generator path follows [[file:12-eb-stack-updater-and-generator.org][eb-stack ports a recipe and bumps one]]'s =package plan=.
-[[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, not a recipe]] is also relevant.
+[[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue]] is also relevant.
 The page provides the hand-written file for cases where neither a robot hit nor a foreign recipe initiates the process.
 The following material addresses situations with no result returned.
 * The five parameters
@@ -60,8 +60,7 @@ $ python3 -c 'from easybuild.framework.easyconfig.easyconfig \
 > import MANDATORY_PARAMS; print(MANDATORY_PARAMS)'
 ['name', 'version', 'homepage', 'description', 'toolchain']
 #+end_src
-=docurls=, =software_license=, and =software_license_urls= appear in that category.
-They are not validated.
+=docurls=, =software_license=, and =software_license_urls= appear in that category without validation.
 Fill them in for any item that will be shared.
 An unrecorded licence will require later research under time pressure.
 A user may ask if they can run the software.
@@ -87,7 +86,7 @@ sanity_check_paths = {
 
 moduleclass = 'tools'
 #+end_src
-Four decisions hide in that.
+Four decisions sit inside that recipe.
 Each decision has a page behind it.
 
 *Which easyblock.* Start with a generic one.
@@ -98,14 +97,11 @@ The answer is "later than you think".
 *Which toolchain.* Use the one your site already has, at the newest generation that applies, for [[file:02-a-toolchain-is-a-hierarchy.org][A toolchain is a hierarchy]]'s reasons.
 Introducing a toolchain to install one package is a decision about the whole stack.
 
-*What the sanity check should say.* Do not use "something got installed" but specify the exact file a user will run.
-[[file:06-what-installed-means.org][What "installed" means]] is the argument.
-The practical form is that =sanity_check_paths= needs both keys, =files= and =dirs=, and at least one non-empty.
-The easyconfigs test suite enforces exactly that.
+*What the sanity check should say.* Specify the exact file a user will run rather than checking only that something landed.
+[[file:06-what-installed-means.org][What "installed" means]] gives the argument, and in practice =sanity_check_paths= requires both =files= and =dirs= keys with at least one non-empty, which the easyconfigs test suite enforces.
 
-*The filename.* Use the pattern =<name>-<version>[-<toolchain>][<versionsuffix>].eb=, with the toolchain omitted for the system toolchain.
-It matters for dependency resolution.
-The robot from [[file:04-the-robot.org][The robot]] finds dependencies by constructing that filename and looking for it.
+*The filename.* Save that easyconfig under =<name>-<version>[-<toolchain>][<versionsuffix>].eb=, omitting the toolchain for the system toolchain.
+That filename pattern matters for dependency resolution because the robot from [[file:04-the-robot.org][The robot]] locates dependencies by constructing and searching for that exact filename.
 * Getting the checksums right without typing them
 
 #+begin_src ebtranscript :source "EasyBuild 5.3.1 from PyPI, local workstation, 2026-09-10" :caption "Injection, and its refusal to overwrite"
@@ -144,21 +140,21 @@ The forms, and what each one means. From EasyBuild's own documentation of
 | a 64-character string | a SHA256 checksum |
 | any other length | an error, rather than a guess |
 | =('sha512', '...')= | that algorithm, explicitly |
-| a *tuple* of checksums | logical OR: any one matching is enough |
-| a *list* of checksums | logical AND: all must match |
+| a *tuple* of checksums | logical =OR=: any one matching is enough |
+| a *list* of checksums | logical =AND=: all must match |
 | a dict of filename to checksum | per-file, and what injection writes for two or more sources |
 
 The tuple form exists for a real situation: an upstream that re-cut a
-release with changes that do not affect behaviour. It is the form to
+release with changes that leave behaviour unchanged. It is the form to
 question. "Either of these archives is fine" is a claim somebody has
 to have actually checked.
 
 A =None= entry skips verification for that file, and
-=--enforce-checksums= turns that skip back into an error, which is what a
-site building a shared stack needs set.
+=--enforce-checksums= turns that skip back into an error, the setting a
+site building a shared stack needs.
 #+end_detail
 The grammar (see [[dive:checksum-grammar]]) is most important for reading another's easyconfig.
-The written form does not indicate whether two checksums represent either or both.
+The written form leaves open whether two checksums represent either or both.
 * The two checks before a recipe leaves the machine
 
 #+begin_src ebtranscript :source "EasyBuild 5.3.1 with pycodestyle, local workstation, 2026-09-10; paths elided" :caption "The style check, on a file with two faults planted in it"
@@ -187,13 +183,12 @@ All checks passed.
 Two items in that output are specific to EasyBuild instead of pycodestyle.
 =W299= is EasyBuild's trailing-whitespace check, replacing pycodestyle's =W291=.
 It exempts comments and the =description=, =examples= and =citing= parameters.
-Prose may end a line with a space.
-Code may not end a line with a space.
+Prose lines may carry trailing spaces while code lines may not.
 The warning above the check uses a different mechanism.
 An easyconfig is Python.
 Any name can be assigned.
 EasyBuild reads each top-level assignment as a parameter.
-A name it does not recognise is reported; the fix requires *local variables must be named =local_*=*.
+An unrecognised name is reported; the fix requires *local variables must be named =local_*=*.
 =--fix-deprecated-easyconfigs= renames them.
 That is [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]]'s "it is Python" with the bill attached.
 The file lacks a separate namespace for custom scratch values.
@@ -234,7 +229,7 @@ the version, and it is the form to question. "Either of these
 archives is fine" is a claim somebody has to have actually checked byte
 for byte. Ask which two archives, and why they are equivalent.
 
-C is a dict mapping filename to checksum, which is what injection writes
+C is a dict mapping filename to checksum, the form injection writes
 when there are two or more files, and the form that survives somebody
 reordering =sources=. A list of two bare strings would have been
 positional, and positional is the form that breaks without error when a patch
@@ -261,7 +256,7 @@ The option =--update-pr <number> <file>= updates an existing pull request.
 It requires =--pr-commit-msg=, as does any =--new-pr= that modifies, deletes or adds patches to existing files.
 A requirement that often surprises users is that a successful test report must be submitted for an easyconfig pull request.
 The author of the pull request may not merge their own changes.
-Upstream CI parses and style-checks every easyconfig but does not build them.
+Upstream CI parses and style-checks every easyconfig without building them.
 Human verification provides the build evidence.
 The contributing docs ask for a test report on the PR:
 =eb --from-pr <PR#> --upload-test-report --force --robot=.
@@ -279,14 +274,15 @@ For moving an existing easyconfig rather than writing one:
 | =--try-software-version= | the software version |
 | =--try-amend=<param>=<value>= | one parameter, strings and lists of strings only |
 
-Two documented limits, and both are the kind that produce a
-half-converted stack if they are unknown. A =--try-toolchain= change
-"only trickles down until the toolchain level (not deeper)". A software
-version change does not trickle down at all, even with =--robot=.
+Two documented limits produce a half-converted stack when overlooked: a
+=--try-toolchain= change "only trickles down until the toolchain level
+(not deeper)", and a software version change stops at the top level even
+with =--robot=.
 
-The tweaked files are written under =/tmp/eb-*/tweaked_easyconfigs/=, and
-=--copy-ec <dir>= is how they land somewhere readable. The
-partly-automated form for a whole toolchain bump is:
+Each tweaked easyconfig produced by that toolchain or version change goes
+under =/tmp/eb-*/tweaked_easyconfigs/=, and =--copy-ec <dir>= writes the
+stack to a readable directory. The partly-automated form for a full
+toolchain bump is:
 
 #+begin_example
 eb old.eb --try-toolchain-version=2025a --try-update-deps \
@@ -311,34 +307,31 @@ that it needs HDF5 and a C++17 compiler.
  request, and one thing neither of them can tell you.
 
 #+begin_solution
-1. ~easyblock = 'ConfigureMake'~: exactly what that easyblock does.
+1. ~easyblock = 'ConfigureMake'~: matches that build sequence. Set
  ~name = 'thing'~, ~version = '2.4'~, ~homepage~, ~description~, and a
  toolchain your site has, say ~foss-2025a~, whose compiler is new
- enough for C++17. ~source_urls~ and ~sources = [SOURCE_TAR_GZ]~.
- ~dependencies = [('HDF5', '1.14.6')]~, which the robot will resolve
- against the toolchain from [[file:02-a-toolchain-is-a-hierarchy.org][A toolchain is a hierarchy]]. A
- ~sanity_check_paths~ naming the binary the user will run, with both
- keys present. Set ~moduleclass = 'tools'~ so =--new-pr= titles
- as ={tools}[foss/2025a] thing v2.4=. Saved as
+ enough for C++17. Add ~source_urls~ and ~sources = [SOURCE_TAR_GZ]~,
+ plus ~dependencies = [('HDF5', '1.14.6')]~, which the robot resolves
+ against the toolchain from [[file:02-a-toolchain-is-a-hierarchy.org][A toolchain is a hierarchy]].
+ Include a ~sanity_check_paths~ naming the binary the user will run,
+ with both keys present, and set ~moduleclass = 'tools'~ so =--new-pr=
+ titles as ={tools}[foss/2025a] thing v2.4=. Save the easyconfig as
  [[https://github.com/easybuilders/easybuild-easyconfigs/blob/develop/easybuild/easyconfigs/t/thing/thing-2.4-foss-2025a.eb][thing-2.4-foss-2025a.eb]]
- by constructing that filename.
+ by constructing that filename, omitting ~configopts = '--prefix=...'~
+ because EasyBuild supplies the prefix itself to keep installs inside the
+ managed tree.
 
- Not ~configopts = '--prefix=...'~. EasyBuild passes the prefix itself,
- and hardcoding one is how an install is written outside the tree the site
- manages.
+2. Run =eb thing-2.4-foss-2025a.eb --inject-checksums= with the easyconfig
+ filename first. It downloads the source if absent, writes a
+ =.bak_<timestamp>= backup, adds a SHA256 checksum, and reorders
+ =source_urls=, =sources= and =patches= before inserting =checksums=
+ after them, producing a diff that touches lines beyond the added hash.
 
-2. =eb thing-2.4-foss-2025a.eb --inject-checksums=, with the filename
- first. It downloads the
- source if it is not already there, writes a =.bak_<timestamp>= copy,
- adds a SHA256, and reorders =source_urls=, =sources= and =patches=
- before inserting =checksums= after them. So expect a diff that touches
- lines you did not write.
-
-3. =eb --check-style= and =eb --check-contrib=. The second also
- requires a SHA256 for every source and patch. Neither runs the
- software. They cannot tell you that =bin/thing= actually works, which
- is why upstream requires a test report from a human who built it, and
- why the author of a pull request is not allowed to merge it.
+3. Run =eb --check-style= and =eb --check-contrib= on the easyconfig; the
+ second check requires a SHA256 checksum for every source and patch.
+ Neither check executes the software, leaving =bin/thing= untested at
+ runtime, which is why upstream requires a test report from a human who
+ built it and forbids pull-request authors from merging their own PR.
 #+end_solution
 #+end_exercise
 
@@ -353,7 +346,7 @@ Upstream documentation, fetched 2026-09-10:
 - [[https://docs.easybuild.io/writing-easyconfig-files/][writing easyconfig files]]: the mandatory parameters, the filename scheme, the checksum grammar, and =--inject-checksums= including its refusal and its reordering
 - [[https://docs.easybuild.io/using-easybuild/][using EasyBuild]]: =--search= and =-S=, and the =--try-*= family with its trickle-down limits
 - [[https://docs.easybuild.io/code-style/][code style]]: the 120-character limit, and the parts no linter checks
-- [[https://docs.easybuild.io/contributing/][contributing]]: the merge requirements, including the test report and that an author does not merge their own
+- [[https://docs.easybuild.io/contributing/][contributing]]: the merge requirements, including the test report and that an author leaves merging to another maintainer
 - [[https://docs.easybuild.io/integration-with-github/][GitHub integration]]: what =--new-pr= and =--update-pr= do, and their defaults
 
 Code: =check_easyconfigs_style= in
@@ -363,11 +356,11 @@ Code: =check_easyconfigs_style= in
 
 #+begin_keypoints
 - Five parameters are enforced: =name=, =version=, =homepage=,
- =description=, =toolchain=. The MANDATORY category lists eight.
-- Search before writing; a copy of an existing easyconfig with a new
- version is almost always the cheaper correct answer.
-- =--inject-checksums= downloads, backs the file up, reorders parameters and
- does not overwrite an existing checksum without =--force=.
+ =description=, =toolchain=, while the MANDATORY category lists eight.
+- Searching first is essential because copying an existing easyconfig with
+ a new version is almost always the cheaper correct answer.
+- =--inject-checksums= downloads, backs the file up, reorders parameters,
+ and refuses to overwrite an existing checksum without =--force=.
 - A local variable in an easyconfig has to be named =local_*=.
 - =--check-style= and =--check-contrib= are what upstream CI runs; neither
  runs the software, which is why a test report from a human is required.

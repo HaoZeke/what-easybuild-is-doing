@@ -23,13 +23,13 @@
 #+end_export
 
 #+begin_objectives
-1. Install software into a directory the operator owns, on a machine where that operator is
- not an administrator.
+1. Install software into a directory the operator owns without administrator
+ privileges.
 2. Read =--show-config= and say where each value came from.
-3. Name the three lists involved, and say which one your prefix does not
- touch.
+3. Name the three lists involved, and identify the list left untouched by your
+ prefix.
 #+end_objectives
-EasyBuild does not require administrator rights.
+EasyBuild runs without administrator rights.
 Use a directory owned by the current user.
 #+begin_src ebtranscript :source "SURF Snellius, 2026-09-09, EasyBuild 5.3.1" :caption "One environment variable, eight paths"
 $ export EASYBUILD_PREFIX=$HOME/eb-demo
@@ -64,7 +64,7 @@ Eight settings display =(E)= derived from a single variable.
 =robot-paths= remains the default.
 =robot-paths= still points at the easyconfigs supplied with the site's EasyBuild.
 The prefix sets the output location.
-The prefix does not change where EasyBuild *looks*.
+The prefix leaves EasyBuild's search locations unchanged.
 [[file:04-the-robot.org][The robot]] provides the explanation.
 The two lists are distinct.
 The site's easyconfigs stay accessible.
@@ -94,7 +94,7 @@ Therefore, after the build:.
 module use $EASYBUILD_PREFIX/modules/all
 #+end_example
 Omitting that leads to a confusing symptom.
-The build succeeded, the tree exists on disk, yet =module avail= does not list it.
+The build succeeded, the tree exists on disk, yet =module avail= omits it.
 The module system has not been instructed to search for it.
 =modules= defaults to =subdir-modules=.
 =all= is the location where the default naming scheme places them.
@@ -124,8 +124,7 @@ It is a Python package; the prefix and robot path function identically thereafte
 #+ATTR_EB: :id EB-Own-1 :title It built, and it will not load
 #+begin_exercise
 You set =EASYBUILD_PREFIX=$HOME/eb=, ran a build, and it finished. The
-tree is on disk under =$HOME/eb/software=. =module avail= does not list
-it.
+tree is on disk under =$HOME/eb/software=, yet =module avail= omits it.
 
 1. Which of the three lists is wrong, and why is it not either of the
  other two?
@@ -135,10 +134,9 @@ it.
  them?
 
 #+begin_solution
-=MODULEPATH=. The robot path was fine
-easyconfig it needed. The prefix was fine
-disk where you asked for it. Nothing is broken. You have not told the
-module system to look in your prefix.
+=MODULEPATH= is the wrong list. The robot path worked and found the easyconfig
+it needed, and the prefix worked and placed the build on disk where you asked
+for it. Nothing is broken; the module system simply lacks your prefix.
 
 =module use $EASYBUILD_PREFIX/modules/all=.
 
@@ -147,7 +145,7 @@ has dropped the site's module tree from =MODULEPATH=, so nothing counts
 as already built and the whole closure becomes theirs to compile.
 The robot restated: the robot path decides what can be found, and
 =MODULEPATH= decides what counts as already there. That setting is the one
-EasyBuild does not set for you.
+EasyBuild leaves to the operator.
 #+end_solution
 #+end_exercise
 
@@ -156,7 +154,7 @@ Disk resources are consolidated.
 Software, sources and build directories reside under a single prefix within a home directory that has a quota.
 Set =sourcepath= to a shared download cache when available; clean the build directory.
 Time is a factor.
-From-source is [[file:afterword-when-easybuild-is-the-wrong-tool.org][the afterword]]'s trade; costs do not decrease.
+From-source is [[file:afterword-when-easybuild-is-the-wrong-tool.org][the afterword]]'s trade; build costs remain high.
 Duplication occurs when =MODULEPATH= is incorrect.
 Removing the site's modules forces building every dependency; a twenty-minute job becomes an overnight task.
 Support is also affected.
@@ -167,6 +165,6 @@ If the robot lacks a recipe, generate or bump a =.eb= file; still execute =eb=.
 
 #+begin_keypoints
 - Three lists decide what EasyBuild will find: robot path, source path, install path.
-- A local prefix does not need a site admin. It does need those three lists set once.
+- A local prefix requires zero site-admin involvement, only those three lists configured once.
 - =--dry-run= first. Then build.
 #+end_keypoints

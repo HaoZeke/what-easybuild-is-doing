@@ -63,22 +63,19 @@ Only two files come out:
 /tmp/eon-inspect/package.plan.json
 /tmp/eon-inspect/package.sbom.cdx.json
 #+end_example
-The =locks/= directory is missing.
-The =easyconfigs/= directory is missing.
-Resolvo is not called by Inspection.
-The lock and easyconfigs directories are still missing.
+Both =locks/= and =easyconfigs/= are absent; inspection runs without invoking Resolvo.
 * The plan is a manifest with provenance
 =package.plan.json= has =schema_version= 1.
 Unknown fields are rejected.
 The sections that matter on a first read are listed below.
 These names belong to the plan, not to a conda-forge =recipe.yaml=.
-Inspecting a conda-forge recipe does not emit Spack residuals. The
+Inspecting a conda-forge recipe emits only conda-forge residuals, never Spack ones. The
 =origin= on each residual is the format that was passed in.
 A rattler-build recipe uses =build.number= and =script=; =outputs=
 is for split packages.
 =origin= records =conda-forge=, =spack=, =pypi=, =cran=, =cargo=, or =easy-build=.
 =package= records normalised name, version, homepage, license.
-=sources= records URLs, filenames, SHA-256, VCS identity.
+=sources= records URLs, filenames, SHA-256, Version Control System (VCS) identity.
 =dependencies= records names, constraints, roles, conditions, provenance.
 =build= records the planned EasyBuild toolchain, easyblock, patches, and typed easyconfig parameters.
 =profiles= records independently installable products.
@@ -95,13 +92,12 @@ Planning never greps them for the word "residual".
 Anything that needs a human or a later stage is a typed residual instead.
 * Residuals are the work queue
 The cards that follow are examples from both formats rather than one inspect of
-the eOn =recipe.yaml=. A conda-forge inspect of that fixture does
-not emit R2 or R4.
+the eOn =recipe.yaml=. A conda-forge inspect of that fixture omits R2 and R4.
 * Residual
 =id= R1 =stage= parse =category= missing-checksum =severity= blocking =summary= Version bump has no SHA-256 and --source-checksum was not passed.
 
 * Residual
-=id= R2 =stage= parse =category= imperative-patch =severity= judgment =summary= Spack def patch(self) applies sed at build time; no patch file is beside the .eb.
+=id= R2 =stage= parse =category= imperative-patch =severity= judgment =summary= Spack =def patch(self)= is an imperative sed patch at build time, leaving no patch file beside the =.eb=.
 
 * Residual
 =id= R3 =stage= parse =category= split-outputs =severity= judgment =summary= rattler-build outputs splits packages; EasyBuild has one prefix per easyconfig.
@@ -110,7 +106,7 @@ not emit R2 or R4.
 =id= R4 =stage= parse =category= range =severity= judgment =summary= Spack states a lower bound; the robot has not yet picked a pin this generation provides.
 
 * Residual
-=id= R5 =stage= parse =category= multi-source-extract =severity= judgment =summary= Extract layout is not a single tarball.
+=id= R5 =stage= parse =category= multi-source-extract =severity= judgment =summary= Extract layout spans multiple archives rather than a single tarball.
 
 * Residual
 #+begin_example
@@ -127,22 +123,20 @@ not emit R2 or R4.
 #+end_example
 Severity has three values for triage.
 - =mechanical=: deterministic formatting or metadata. =recipe format= can close some of these.
-- =judgment=: package-authoring or target evidence is required. A Spack =def patch(self):= method that is not a file is this.
-- =blocking=: the next pipeline stage cannot make a valid claim. A missing SHA-256 on a version bump without =--source-checksum= is this.  
+- =judgment=: package-authoring or target evidence is required, as with an inline Spack =def patch(self):= method.
+- =blocking=: the next pipeline stage lacks the data for a valid claim, as with a missing SHA-256 on a version bump omitting =--source-checksum=.
 Stage is =parse=, =normalization=, =resolution=, =emission=, =build=, or =verification=.
 An inspect residual is almost always =parse=.
-A bump that changes the package version and does not pass =--source-checksum= adds a residual.
+A bump that changes the package version while omitting =--source-checksum= adds a residual.
 The foreign-ingest README is explicit about the limit.
-These fixtures drive parser regression.
-They do not claim parity with a hand-authored EasyBuild pull request.
+These fixtures drive parser regression rather than claiming parity with a hand-authored EasyBuild pull request.
 Split outputs, generation pins, and multi-source extract layout remain residual.
 That sentence explains why inspect exists as a command of its own.
 The work queue is visible *before* Resolvo spends a robot tree on a recipe that still needs judgment.
-The planned SBOM, =package.sbom.cdx.json=, is CycloneDX 1.5 derived from the same plan.
+The planned Software Bill of Materials (SBOM), =package.sbom.cdx.json=, is CycloneDX 1.5 derived from the same plan.
 It is a pre-build inventory.
 It carries no generation timestamp.
-Two inspect runs of the same input hash the same.
-It does not establish =builds= or =binary-verified=.
+Two inspect runs of the same input hash identically, without establishing =builds= or =binary-verified=.
 #+ATTR_EB: :id EB-Residual-1 :title Note, residual, or claim
 #+begin_exercise
 Four inspect outputs. For each, say whether it is a parser note, a
@@ -161,10 +155,10 @@ typed residual (and which severity), or a claim.
  =parse=. No patch file exists to copy beside the emitted
  =.eb=. Someone has to write one, or drop the change.
 
-3. Evidence in =sources=. Not a residual. Provenance is =exact=.
+3. Evidence in =sources=, with =exact= provenance rather than a residual.
 
-4. The planned SBOM. Not a claim. The same inventory in a
- different schema. =resolves= still has not been established.
+4. The planned SBOM: the same inventory in another schema, with =resolves=
+ still unestablished.
 #+end_solution
 #+end_exercise
 
@@ -196,7 +190,7 @@ easyconfigs/e/eOn/eOn-2.16.0-foss-2026.1.eb
 #+end_example
 The lock corresponds to the Resolvo result.
 Direct dependencies specify selected versions, toolchains, versionsuffixes, source easyconfig paths, build/runtime roles, pin outcomes, and candidate exclusions.
-The stack-policy TOML is mandatory.
+The stack-policy Tom's Obvious Minimal Language (TOML) file is mandatory.
 Optional decoration is not allowed.
 The eOn example records the Eigen 5 identity required by the safemath core-guard patch as a =preferred= pin with the complete EasyBuild toolchain and versionsuffix.
 Resolvo attempts that candidate first.
@@ -206,8 +200,7 @@ The solver selects a compatible alternative and sets =fallback = true= with a re
 =package bump= of an existing =.eb= produces the same bundle.
 The bump solver applies an unconstrained policy for the requested toolchain.
 This occurs without =--stack-policy=.
-=plan= of a foreign recipe does not receive that relaxation.
-The flag is required.
+=plan= of a foreign recipe stays strict; the flag is required.
 A direct dependency may lack a robot candidate.
 =--package-catalog= and =--package-sources= close the gap without inventing versions.
 A closed plan writes companions under =packages/=, a shared =easyconfigs/= overlay, =build-order.json=, and =closure.sbom.cdx.json=.
@@ -231,11 +224,11 @@ eb-stack package plan \
 #+begin_solution
 1. It exits with an error. =--stack-policy= is required on =package plan=.
 
-2. A stack-policy TOML, for example
+2. A stack-policy TOML file, for example
  =examples/stacks/eon-foss-2026.1.toml=. A =preferred= pin names
- the candidate Resolvo tries first and records =fallback = true=
- if it cannot keep it. The pin is not a lock until the solve writes
- =locks/default.lock.json=.
+ the candidate Resolvo tries first, recording =fallback = true=
+ when constraints rule it out. Only the solve's
+ =locks/default.lock.json= establishes a lock.
 
 3. At least one =locks/<profile>.lock.json= and one emitted
  =.eb=. Inspect's two JSON files are not enough. The campaign

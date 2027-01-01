@@ -1,4 +1,4 @@
-#+TITLE: Journey: first recipe
+#+TITLE: First recipe journey
 #+OPTIONS: toc:nil num:nil
 #+begin_export rst
 .. figure:: _static/diagrams/journey-first-pages.svg

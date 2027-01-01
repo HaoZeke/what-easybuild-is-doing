@@ -66,15 +66,15 @@ Two extensions appear.
 One genuine extension contains two hundred.
 Each entry has its own download, its own build, and its own check.
 The final module is a single module.
-* The [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]] rule inverts here
-=easyblock = 'Bundle'=. An easyconfig, written in Python, states that a missing =easyblock= line claims a software-specific easyblock exists.
+* Where the Python rule inverts
+=easyblock = 'Bundle'=. [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]] states that a missing =easyblock= line claims a software-specific easyblock exists.
 Naming a generic one is the only way to obtain it.
 This easyconfig names one.
 Then look at =exts_defaultclass=.
 That is the easyblock for the extensions.
 It is a default.
 An entry in =exts_list= can override it with its own =easyblock= key.
-An easyconfig, written in Python, also states that EasyBuild does not guess.
+That same page also states that EasyBuild refuses to guess.
 The two parameters that could soften that rule both default to true.
 One exception appeared, named and then set aside.
 #+begin_quote
@@ -92,16 +92,16 @@ Look at =source_tmpl= in =exts_default_options=:
 #+begin_example
 'source_tmpl': '%(name)s_%(version)s.tar.gz'
 #+end_example
-=%(name)s= does not equal =ExampleRSet=.
-=%(version)s= does not equal =1.0=.
-Within an extension, those templates resolve to the extension's own name and version.
-For the first entry, the line becomes =directlabels_2024.1.21.tar.gz=.
-For the second entry, the line becomes =latex2exp_0.9.6.tar.gz=.
+=%(name)s= resolves to the extension name instead of =ExampleRSet=.
+=%(version)s= resolves to the extension version instead of =1.0=.
+Within an extension, those templates expand to the entry's own values.
+The first entry expands to =directlabels_2024.1.21.tar.gz=.
+The second expands to =latex2exp_0.9.6.tar.gz=.
 That rebinding renders =exts_default_options= useful.
 One =source_urls= and one =source_tmpl= apply to two hundred extensions without repetition.
 Both scopes share the same spelling.
 This causes confusion.
-=%(version)s= inside an extension option does not reach the *bundle's* version.
+=%(version)s= inside an extension option stays scoped to the entry rather than the *bundle's* version.
 =%(ext_name)s= in =exts_filter= is a distinct third element.
 It is intentionally spelled differently.
 This occurs.
@@ -130,7 +130,7 @@ They get =0.9.6=, the extension's version, not =1.0=. The rebinding is
 not optional and there is no template inside an entry that reaches back
 out to the bundle. If they need =1.0= there, they have to write it.
 
-The third question is about the bundle, not an extension.
+The third question concerns the bundle rather than an extension.
 The bundle is evaluated before any of them.
 =%(ext_name)s= exists for =exts_filter=, which is a template the bundle
 expands once per extension at check time; a =versionsuffix= is resolved
@@ -168,14 +168,11 @@ Any =exts_default_options= key it inherited implicitly also identifies it.
 The inheritance is the aspect to monitor.
 An entry that fails may declare almost nothing.
 It may take its source URL, its template, and its easyblock from three different defaults above it.
-Those defaults do not appear in the failure.
-* What scales, and what does not
-=exts_list= allows one easyconfig to install several packages.
+Those defaults remain absent from the failure message.
+* What scales, and what stays fixed
+=exts_list= allows one easyconfig to install many packages.
 The previous three pages apply per entry instead of per file.
-Each extension specifies its own sources.
-Each extension specifies its own checksums.
-Each extension specifies its own easyblock.
-Each extension runs a check using =exts_filter=.
+Each extension specifies its own sources, checksums, and easyblock, and runs its own check through =exts_filter=.
 Two aspects fail to scale.
 The rule that an easyconfig is Python's is inverted.
 =%(name)s= within an entry expands to the extension's name.
@@ -194,7 +191,7 @@ Hooks are the supported way to modify EasyBuild behaviour without editing an eas
 #+end_export
 
 #+begin_keypoints
-- The file is not the install. The same easyconfig is written into as many prefixes as there are (toolchain, arch) pairs.
+- One file maps to many installs: the same easyconfig is written into as many prefixes as there are (toolchain, arch) pairs.
 - =exts_list= is more installs inside one file, not one install with extras.
 - A generation is the set of those pairs that move together.
 #+end_keypoints

@@ -23,7 +23,7 @@
    The path is a task and a level, then a part. RecipeReader, StackWalker, ReframeReader stay the names.
 #+end_export
 Filenames keep a number to allow the source tree to sort.
-That number does not indicate a reading order.
+That number is independent of reading order.
 The page is the curriculum and contains hour-sized levels with named prerequisite edges.
 A reader arrives with a task.
 The map can be entered at any point.
@@ -32,7 +32,7 @@ The book consists of three parts, each represented by a page.
 [[file:part-a-stack.org][StackWalker]] provides a tree on a machine that may not have built it.
 [[file:part-a-test.org][ReframeReader]] provides four kinds of testing, then ReFrame.
 The levels are hour-sized entries into those parts.
-Numbering does not represent the curriculum.
+Numbering is separate from the curriculum.
 * By task
 | Task | Read |
 |---+---|
@@ -46,7 +46,7 @@ Numbering does not represent the curriculum.
 | EasyBuild is the wrong tool. | [[file:afterword-when-easybuild-is-the-wrong-tool.org][the afterword]] |
 * RecipeReader
 
-* Level A: read a recipe
+* Level =A=, read a recipe
 One hour.
 No installations are present.
 Zero setup is needed.
@@ -60,7 +60,7 @@ Zero setup is needed.
 The file is evaluated. The robot walks the tree. An easyblock runs the steps.
 Open a file. Write =name = 'thing'=, =version = '1.0'=, and a
 toolchain the site has. That is the first typed-in recipe.
-* Level B: understand why a build fails
+* Level =B=, understand why a build fails
 Two hours.
 The level where most support tickets reside.
 Requires level A.
@@ -71,8 +71,8 @@ Requires level A.
 | [[file:04-the-robot.org][The robot]] | what =--robot= resolves, and in what order |
 | [[file:05-a-versionsuffix-is-part-of-the-name.org][A versionsuffix is part of the name]] | why a suffix is identity |
 | [[file:06-what-installed-means.org][What "installed" means]] | what a sanity check asserts |
-| [[file:07-a-checksum-is-a-claim-about-bytes.org][A checksum is a claim about bytes]] | what a checksum does and does not promise |
-* Level C: work on a machine
+| [[file:07-a-checksum-is-a-claim-about-bytes.org][A checksum is a claim about bytes]] | what a checksum verifies and what it leaves open |
+* Level =C=, work on a machine
 Estimated time: two hours.
 Requires level A. Level B speeds it up.
 [[file:20-reading-a-failed-build.org][Reading a failed build]] covers reading the error block and the log.
@@ -81,18 +81,13 @@ Requires level A. Level B speeds it up.
 [[file:28-your-first-week.org][Your first week on somebody's stack]] covers three tasks of the kind handed to a newcomer.
 Use level C when something is failing.
 Reading a failed build is intended for that situation.
-* Level D: read the machinery
+* Level =D=, read the machinery
 Three hours.
 B and C are required.
-Read [[file:13-how-a-build-executes.org][How a build executes]] for the eighteen steps and which parameter belongs to which owner.
-Read [[file:14-the-isolation-policy.org][The isolation policy]] for the visibility constraints of a build.
-Read [[file:15-build-dependencies-are-not-dependencies.org][Build dependencies are not dependencies]] for the three dependency kinds.
-Read [[file:16-what-a-toolchain-injects.org][What a toolchain injects]] for =toolchainopts=.
-Read [[file:16-what-a-toolchain-injects.org][What a toolchain injects]] for =optarch=.
-Read [[file:17-patches.org][Patches, and what a patch is relative to]] for strip levels.
-Read [[file:17-patches.org][Patches, and what a patch is relative to]] for applying cleanly versus applying correctly.
-Read [[file:19-what-a-module-exports.org][What a module exports]] for the user-facing interface.
-* Level E: write a recipe
+Start with [[file:13-how-a-build-executes.org][How a build executes]] for the eighteen steps and parameter ownership, then [[file:14-the-isolation-policy.org][The isolation policy]] for build visibility constraints.
+Follow with [[file:15-build-dependencies-are-not-dependencies.org][Build dependencies are not dependencies]] for the three dependency kinds and [[file:16-what-a-toolchain-injects.org][What a toolchain injects]] for =toolchainopts= and =optarch=.
+Finish with [[file:17-patches.org][Patches, and what a patch is relative to]] for strip levels and clean versus correct application, plus [[file:19-what-a-module-exports.org][What a module exports]] for the user-facing interface.
+* Level =E=, write a recipe
 Three hours.
 Needs D.
 
@@ -108,38 +103,38 @@ Needs D.
 Testing, and the four things it can mean names the fourth kind and stops.
 [[file:part-a-test.org][ReframeReader]] is that kind.
 * StackWalker
-* Level F: distribute a stack
+* Level =F=, distribute a stack
 [[file:25-cvmfs-and-the-stratum.org][CernVM-FS]] and [[file:26-the-same-stack-somewhere-else.org][The same stack somewhere else]].
 Two hours. The artifact is a mounted tree rather than a tarball.
 * ReframeReader
-The official tutorial, the CSCS webinar, ExCALIBUR-tests and the EESSI suite each follow the same sequence.
+The official tutorial, the Centro Svizzero di Calcolo Scientifico (CSCS) webinar, ExCALIBUR-tests and the EESSI suite each follow the same sequence.
 The sequence consists of a test class, the pipeline, the configuration file, a performance number, and the portable suite.
 Two levels cover the material.
 The grain matches the recipe.
-* Level G: write a ReFrame test
+* Level =G=, write a =ReFrame= test
 [[file:39-a-reframe-test-is-a-class.org][A ReFrame test is a class]],
 [[file:40-the-pipeline-has-six-stages.org][The pipeline has six stages]],
 [[file:41-the-configuration-file-is-the-machine.org][The configuration file is the machine]],
-and [[file:42-a-performance-function-is-a-number-with-a-unit.org][A performance function is a number with a unit]].
+and [[file:42-a-performance-function-is-a-number-with-a-unit.org][A performance function carries a unit]].
 Two hours.
-* Level H: run a portable suite
+* Level =H=, run a portable suite
 Two hours.
 Needs G. [[file:44-parameters-multiply-the-suite.org][Parameters multiply the suite]] compares =parameter= against =variable= and explores the cartesian product.
 [[file:45-a-portable-test-leaves-the-machine-in-the-config.org][A portable test leaves the machine in the config]] explains why =valid_systems = ['snellius']= is the trap.
 [[file:46-software-maps-to-tests.org][Software maps to tests]] describes the mapping file, the CSCS layout, and the three uses.
 [[file:47-reading-a-failed-reframe-run.org][Reading a failed ReFrame run]] covers the stage directory, =rfm_job.out=, and =--restore-session=.
 * Whenever
-Not a level.
+Standalone references outside the level sequence.
 
 Read [[file:12-eb-stack-updater-and-generator.org][eb-stack ports a recipe and bumps one]] when port a conda-forge or Spack recipe, or bump a generation.
 
-Read [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, not a recipe]] when inspecting artifacts and the residual queue.
+Read [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue]] when inspecting artifacts and the residual queue.
 
 Read [[file:34-recipe-format-lint-check.org][Format, lint and check are three different questions]] when formatting, linting and checking.
 
-Read [[file:35-stack-solve-and-the-diff.org][A stack lock is not a package lock]] when performing whole-stack lock, build list, and diff.
+Read [[file:35-stack-solve-and-the-diff.org][Stack locks and diffs]] when performing whole-stack lock, build list, and diff.
 
-Read [[file:36-campaign-findings.org][A campaign finding is a typed failure, not a log]] when reviewing typed campaign findings.
+Read [[file:36-campaign-findings.org][Campaign findings as typed failures]] when reviewing typed campaign findings.
 
 Read [[file:37-wrapping-and-modulerc.org][A wrapper is the range EasyBuild will not write]] when handling ModuleRC, wrapping, and =-Dr=.
 

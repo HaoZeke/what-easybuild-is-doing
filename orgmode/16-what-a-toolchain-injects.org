@@ -31,7 +31,7 @@
 #+end_objectives
 [[file:02-a-toolchain-is-a-hierarchy.org][A toolchain is a hierarchy]] covered the dependencies a toolchain makes visible.
 This page addresses the other half: the impact on the compiler.
-* The variables, and where they are not
+* The variables, and where they live
 [[file:14-the-isolation-policy.org][The isolation policy]] measured the surprising part.
 Restating is worthwhile.
 Loading a toolchain module provides =EBROOTFOSS= and =EBVERSIONFOSS=.
@@ -42,7 +42,7 @@ A =foss= build receives, among others, the following variables:
 | Variable | Contents |
 |---+---|
 | =$CC=, =$CXX=, =$FC=, =$F90= | the compiler drivers |
-| =$MPICC=, =$MPICXX=, =$MPIF90= | the MPI wrappers |
+| =$MPICC=, =$MPICXX=, =$MPIF90= | the Message Passing Interface (MPI) wrappers |
 | =$CFLAGS=, =$CXXFLAGS=, =$FFLAGS= | optimisation and architecture flags |
 | =$LDFLAGS=, =$CPPFLAGS= | library and include paths for every dependency |
 | =$LIBBLAS=, =$LIBLAPACK=, =$LIBSCALAPACK=, =$LIBFFT= | the link lines for the numerical libraries |
@@ -88,11 +88,11 @@ Available options for foss toolchain:
 Four of them cover most of the entries found in real easyconfigs.
 =usempi= sets =$CC= to the MPI wrapper instead of the bare compiler.
 A package whose build system lacks MPI wrapper awareness and uses =$CC= receives MPI through those variables.
-Use it for parallel software whose configure script does not provide =--with-mpi=.
+Use it for parallel software whose configure script lacks =--with-mpi=.
 =openmp= adds the compiler's OpenMP flag.
 It is required.
 The source contains =#pragma omp=.
-The build system does not supply the flag.
+The build system omits the flag.
 =pic= adds =-fPIC=.
 It is required.
 A static library is linked into a shared one.
@@ -126,33 +126,34 @@ Four build failures, each fixed by one =toolchainopts= key.
  making a shared object=
 3. =mpi.h: No such file or directory=, from a Makefile that compiles with
  =$(CC)=
-4. The build succeeds on the build host and dies with =Illegal
+4. The build succeeds on the compile node and dies with =Illegal
  instruction= on an older node in the same cluster.
 
-Give the key for each. Then say which of the four is not really a
-toolchain question at all, and what you would rather do about it.
+Give the =toolchainopts= key for each of these four build failures on the
+cluster. Then identify which of the four is a site hardware question
+instead of a toolchain question, and say what to change instead.
 
 #+begin_solution
-1 is =openmp=. The source uses OpenMP and nothing added the flag.
+1 is =openmp=. The source uses OpenMP and the build system omitted the flag.
 
-2 is =pic=. Something static is being linked into something shared.
+2 is =pic=. Static object code is linked into a shared library.
 
-3 is =usempi=, so =$CC= becomes the MPI wrapper and =mpi.h= is on the
-include path. The alternative is patching the Makefile to use =$(MPICC)=,
-which is more explicit and more work.
+3 is =usempi=, turning =$CC= into the MPI wrapper so =mpi.h= enters the
+compiler include path for that toolchain. Patching the Makefile to invoke
+=$(MPICC)= works too, with more maintenance for each build.
 
-4 is =optarch=, and it is the one that is not really a toolchain
-question. Setting =optarch: False= for this package would fix the symptom
-by making the binary slower everywhere, to accommodate a node it was
-never built for. The real answer is the site's: either build per
-architecture, as What "installed" means describes, or set a site-wide =--optarch=
-baseline that every node can run. A per-easyconfig fix for a site-wide
-hardware fact is the wrong layer.
+4 is =optarch=, which is the site hardware question rather than a
+toolchain switch for one package. Setting =optarch: False= on that build
+fixes the symptom by slowing the binary everywhere to match an older node
+in the cluster. The right fix belongs to the site: build per
+architecture, as What "installed" means describes, or set a site-wide
+=--optarch= baseline that every node can run. A per-easyconfig flag is
+the wrong layer for a site-wide hardware fact.
 #+end_solution
 #+end_exercise
 
 #+begin_keypoints
-- Loading a toolchain module does not set =$CC= or =$LIBBLAS=.
+- Loading a toolchain module leaves =$CC= and =$LIBBLAS= unset.
 - Those variables exist only inside a build, from the toolchain class and =toolchainopts=.
 - Debugging by loading =foss= and re-running the failing command misses that injection.
 #+end_keypoints

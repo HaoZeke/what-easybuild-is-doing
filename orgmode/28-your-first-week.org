@@ -28,7 +28,7 @@
  in the order that finds the problems early.
 2. Say what your site's pipeline adds on top of =eb=, and find those parts
  in a repository not seen before.
-3. Diagnose a failure that a build host reports as green.
+3. Diagnose a failure that a compile node reports as green.
 #+end_objectives
 
 #+begin_prerequisites
@@ -106,7 +106,7 @@ The general form: *a version bump is a change of source, and every parameter tha
 #+ATTR_EB: :title Before you look it up
 #+begin_predict
 The version has been bumped, a checksum injected, and the build fails in
-the =configure= step with a path that does not exist. Nothing has yet
+the =configure= step with a missing path. Nothing has yet
 opened the log.
 
 Which two commands run first, and which one of them a dry run
@@ -115,13 +115,12 @@ could have replaced?
 #+begin_reveal
 =eb --last-log= and then =tar tzf= on the new archive.
 
-Neither is replaceable by a dry run, and that is the point: =eb -x= never
-extracts anything, so a parameter that names a directory the archive does
-not contain looks fine under it. The archive listing is what is in
-the tarball.
+Neither is replaceable by a dry run: =eb -x= never extracts an archive, so
+any parameter pointing at a directory absent from the archive looks fine
+under a dry run. The archive listing shows what sits inside the tarball.
 
-If =--force= or a rebuild was the first move, that is the reflex worth
-losing: nothing about this failure is stale state.
+Reaching for =--force= or a rebuild after this archive failure is the
+reflex to drop: stale state plays no part in a missing tarball directory.
 #+end_reveal
 #+end_predict
 
@@ -134,10 +133,10 @@ cannot open shared object file: No such file or directory
 #+end_example
 The whole sequence is the lesson.
 A production run installs the package on a vendor toolchain.
-After two hours and sixteen minutes, the RPATH sanity check fails: =Library libnvJitLink.so.13 not found=.
+After two hours and sixteen minutes, the =RPATH= sanity check fails: =Library libnvJitLink.so.13 not found=.
 =skipsteps = ['sanitycheck']= goes into the recipe, with a comment naming the newer CUDA tree inside the vendor toolchain.
-The check reports a defect this package cannot fix.
-A second recipe for another version of the same package on the same toolchain is added and inherits the =skipsteps=.
+The check reports a defect outside this package's control.
+A second recipe is added for another version on the same toolchain and inherits =skipsteps=.
 Twenty days pass.
 A user loads the module and gets the loader error above.
 =skipsteps= comes out of both recipes.
@@ -156,16 +155,14 @@ Deleting the report left the toolchain broken and the package in front of users.
 *The workaround spread while the defect was hidden.* A skipped check costs more than one package: the next recipe copied the workaround along with everything else.
 *The retraction is the part to learn from.*
 =ldd= on the GPU binary, run from a login node, reports zero missing libraries.
-Pointing at the other architecture's tree by its full path does not rescue the test either.
-The RPATH inside the binary still resolves against the node the command runs on.
-*Where a first-timer goes wrong: they publish the clean check.* A clean check is persuasive.
-A clean check is cheap.
-On a heterogeneous machine a clean check is evidence about the node it ran on alone.
+Pointing at the other architecture's tree by full path leaves the test equally invalid.
+The =RPATH= inside the binary still resolves against the node the command runs on.
+*Where a first-timer goes wrong: they publish the clean check.* Green output is cheap and persuasive, yet on a heterogeneous machine it is evidence solely about the node where it ran.
 The general form: *a claim about library resolution has to be measured on the architecture that will run the binary*.
 The first command in that diagnosis is =readlink -f= on the per-node path, on the node the user's job ran on.
 A rebuild flag added to fix a batch is temporary.
 A temporary rebuild flag needs a named owner and a date.
-Without a name and date the flag becomes permanent and nobody remembers what it was for.
+A flag is likely to turn permanent without a name and date, until nobody remembers its purpose.
 #+ATTR_EB: :id EB-Week-2 :title The commit you would write
 #+begin_exercise
 You have just fixed the toolchain from task two: the unversioned library
@@ -177,9 +174,9 @@ Write the commit message. Specifically decide:
 1. What has to be in it for the person who reads it in a year.
 2. Whether the rebuilt packages need anything, and how you would say so.
 3. What you would say about the twenty days, and to whom.
-4. Which of these belongs in the commit and which belongs somewhere else:
- the loader error, the architectures affected, how you measured it, the
- ticket, and a sanity check that had been switched off.
+4. Which items are for the commit and which belong elsewhere:
+ the loader error, the affected architectures, how you measured it, the
+ ticket, and the disabled sanity check.
 
 #+begin_solution
 1. What was wrong, in one line a search will find: the unversioned
@@ -207,7 +204,7 @@ Write the commit message. Specifically decide:
 #+end_solution
 #+end_exercise
 
-* Task three: a user says a module is broken and the report cannot be reproduced
+* Task three: a user says a module is broken and the report is irreproducible
 The ticket said 24 regressions. The pipeline printed zero.
 The pipeline still billed a full hour.
 ** A pipeline's summary can be empty for two different reasons
@@ -216,7 +213,7 @@ A pipeline that summarises a run typically fills =EasyBuild log:=
 by grepping for the line =eb= prints at the end.
 That line is =Results of the build can be found in the log file(s)=.
 =eb= prints that line on failed builds as well.
-An *empty* log field does not indicate "no information".
+An *empty* log field signals a pre-build failure rather than missing information.
 It indicates that =eb= never printed the line.
 The failure is before the easyconfig was processed, during the fetch phase.
 A field such as =Last successful build: never= is not "no data" when
@@ -227,13 +224,13 @@ Examine the pipeline's summariser to determine which fields can be empty for rea
 1. *State where a result came from.* Every claim about a build
  carries a machine and an architecture, in the ticket and in the commit
  message. This book's transcripts do it so a later reader can rerun the command.
-2. *Read the archive, not the diff.* A version bump is a change of source.
-3. *Do not switch a check off to make a build pass.* A failing check on a
- package that cannot be fixed is a report about something else.
+2. *Read the archive rather than the diff.* A version bump is a change of source.
+3. *Keep failing checks enabled instead of bypassing them.* A failing check on an
+ unfixable package reports a defect elsewhere.
  [[file:23-testing.org][Testing, and the four things it can mean]].
 4. *Write the diagnosis down where the next person will look.* The
- install already carries the easyconfig, the log and =reprod/=; what it
- does not carry is why that choice was made.
+ install already carries the easyconfig, the log and =reprod/=, omitting
+ only why that choice was made.
 #+end_detail
 
 #+ATTR_EB: :id EB-Week-1 :title Your actual first ticket
@@ -259,19 +256,19 @@ Write the plan before you type anything. Specifically:
  the licence covers this group. The licence question blocks the rest
  and has nothing to do with EasyBuild.
 
-2. Mostly task two, with task one inside it: a version change *and* a
+2. Primarily task two, with task one inside it: a version change *and* a
  toolchain choice. If the toolchain is new to the site it is also a
  stack decision, and that is somebody else's call as much as yours.
 
-3. A source-shape failure, caught by listing the archive and re-reading
- every parameter that names a directory. And an architecture-specific
- runtime failure, caught only by running the binary on the target
- hardware; the build host passing tells you about the build host.
+3. Two failures are expected: a source-shape failure caught by listing the
+ archive and re-reading every directory parameter, and an architecture-specific
+ runtime failure caught only by running the binary on the target hardware.
+ A pass on the compile node is evidence only for that compile node.
 
-4. The reply says which version, which toolchain, which architectures it
- was built for, and on which architecture it ran. It does
- not say "it works" on the strength of a login-node check, and it does
- not promise a date before the toolchain question is settled.
+4. The reply states the version, the toolchain, the built architectures, and
+ the architecture where the binary ran. It has no "it works" claim backed
+ only by a login-node check, and it leaves any delivery date open until the
+ toolchain question is settled.
 #+end_solution
 #+end_exercise
 
@@ -280,9 +277,9 @@ Write the plan before you type anything. Specifically:
  easyconfig and a module; find all three before your first build.
 - A version bump is a change of source: re-read every parameter that
  describes the shape of the archive.
-- A dry run cannot see a fault that depends on the contents of an archive.
+- A dry run misses any fault that depends on the contents of an archive.
 - On a heterogeneous system, measure library resolution on the
  architecture that will run the binary, not on the one underfoot.
-- Every claim about a build carries the machine and the architecture it
- was measured on, or it is not a claim.
+- Every claim about a build must carry the machine and the architecture where it
+ was measured.
 #+end_keypoints

@@ -32,7 +32,7 @@
 #+begin_objectives
 1. Write a whole-stack policy JSON and run =stack solve= against a
  fixture tree, naming every artefact the flags emit.
-2. Tell a package-profile stack-policy TOML from a whole-stack
+2. Tell a package-profile stack-policy Tom's Obvious Minimal Language (TOML) from a whole-stack
  policy JSON.
 3. Read a =stack.diff.md= and say which packages moved, and which
  file a sequential =eb= loop should consume instead.
@@ -45,10 +45,8 @@
  page is the other question.
 #+end_prerequisites
 The =package plan= evaluates *one package's* profiles against a robot tree.
-The annual bump of a site stack creates a new question.
-The system has many roots and a single target generation.
-The system asks which jointly consistent set is built.
-The system also asks for the build order of the set and the changes since the previous year.
+The annual bump of a site stack raises a multi-root question for a single target generation:
+which jointly consistent set to build, in what build order, and what changed since the previous year.
 The command is =stack solve=.
 * A policy for many roots
 The fixture policy at [[https://github.com/HaoZeke/eb-stack/blob/main/fixtures/gromacs_2025_to_next/policies/prefer_newer.json][fixtures/gromacs_2025_to_next/policies/prefer_newer.json]] represents
@@ -68,7 +66,7 @@ Roots and each declared runtime and build requirement are co-selected.
 Pins employ EasyBuild-shaped requirements such as ===0.3.24= and =>=1.14=.
 =forbid= accepts either a package name or a full easyconfig path.
 =require_upgrade= with =relative_to_baseline= fails if the baseline package is absent or if no newer jointly feasible candidate exists.
-This JSON is not the TOML =--stack-policy= of Inspect; it writes a work queue rather than a recipe.
+This JSON schema is distinct from the TOML =--stack-policy= of Inspect, which writes a work queue rather than a recipe.
 Package commands accept TOML preferences for a single product.
 Whole-stack solve uses this JSON schema.
 Mixing the files produces a parse error rather than a clever override.
@@ -96,7 +94,7 @@ Omitting the baseline causes an error instead of a silent skip.
 =build.list= lists one easyconfig path per line, arranged topologically over the co-selected stack with ties resolved by package name.
 An empty lock produces an empty file.
 A sequential =eb= loop, a Jenkins step, or =xargs -n1= reads the file.
-The file is not markdown nor an SBOM.
+The file is plain paths rather than markdown or a Software Bill of Materials (SBOM).
 =stack.diff.md= is the pull-request body.
 Each co-selected package is labelled =unchanged=, =added=, =removed=, or =version-bumped= relative to the baseline.
 #+begin_example
@@ -111,13 +109,12 @@ Baseline (`foss-2025a`) -> solved (`foss-2025b`).
 - **removed**: 0
 - **version-bumped**: 3
 #+end_example
-The file =stack.cdx.json= generated *during* solve retains the candidate graph.
-Dependency edges.
-The alternative SBOM command does not include them.
+The file =stack.cdx.json= generated *during* solve retains the candidate graph and its dependency edges.
+The alternative SBOM command omits those edges.
 #+begin_example
 eb-stack stack sbom --lock stack.lock.json --out stack.cdx.json
 #+end_example
-A lock-only SBOM cannot rebuild edges and does not create them.
+A lock-only SBOM leaves dependency edges unbuilt.
 Apply =--sbom-out= to =stack solve= while the graph remains in memory.
 #+ATTR_EB: :id EB-Stack-1 :title Which file answers
 #+begin_exercise
@@ -139,7 +136,7 @@ missing a flag.
 3. =stack.lock.json=, the =packages= entry whose =name= is
  =OpenMPI=.
 
-4. That file cannot be produced from the lock alone.
+4. The lock alone lacks the graph needed to produce that file.
  =stack sbom --lock= will write a document without edges. The
  solve needed =--sbom-out= while the graph was available.
 #+end_solution
@@ -158,8 +155,8 @@ eb-stack, HaoZeke/eb-stack, read 2026-09-11:
 
 #+begin_keypoints
 - =stack solve= is the multi-root annual-bump solver. Its policy
- is JSON. The package command's =--stack-policy= is TOML. They
- are not interchangeable.
+ is JSON. The package command's =--stack-policy= is TOML. The two
+ formats stay separate.
 - =build.list= is the install order. =stack.diff.md= is the pull
  request. =stack.lock.json= is the Resolvo assignment.
 - A lock-only SBOM has no dependency edges. Edges are written

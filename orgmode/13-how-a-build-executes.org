@@ -100,7 +100,7 @@ not under =ready=.
 =patch= applies patches.
 =prepare= loads the toolchain and the dependency modules.
 =_verify_toolchain= runs in =prepare=.
-=_verify_toolchain= does not run in =ready=.
+=_verify_toolchain= stays out of =ready=.
 By the end of =prepare=, nothing has been compiled.
 By the end of =prepare=, everything has been decided.
 Many failures land in the first twenty seconds of a build that was going to take four hours.
@@ -161,14 +161,13 @@ The *install directory* is the destination, =%(installdir)s= in the sample above
 =TMPDIR= is where EasyBuild puts its own working files, including the log.
 On a cluster it matters more than it looks.
 A login node's =/tmp= is often small and shared.
-A build that fills it fails in a way that names neither EasyBuild nor your package.
+A build that fills =/tmp= fails with an error omitting both EasyBuild and your package.
 Parallelism is =max_parallel= in the easyconfig, or =--parallel= on the command line.
 EasyBuild passes it to the build tool as =-j=.
-Some packages cannot build in parallel at all.
+Some packages require serial builds.
 =max_parallel = 1= appears in a recipe, and it should be left alone when it does.
 * Cutting the sequence short
-Four ways exist.
-They are not interchangeable.
+Four shortcuts exist, each with distinct scope.
 The =--stop= option runs until a specified step and then stops.
 Running =eb foo.eb --stop=configure= leaves an unpacked, patched, configured tree.
 No compiler time is consumed.
@@ -205,24 +204,24 @@ and roughly how much compiler time would that have saved?
 =sources= is templated, so the name that failed may not be the text in
 the file.
 
-2 is =prepare=. =_verify_toolchain= raises "List of toolchain
-dependency modules and toolchain definition do not match" there,
-not under =ready=. No parameter of yours reaches that check.
+2 is =prepare=, where =_verify_toolchain= reports a mismatch between the
+toolchain dependency module list and the toolchain definition rather than
+failing in =ready=. That check stays outside recipe parameters, unlike the
+templated text read from the file in step 1.
 
 3 is =configure=. Read =configopts= and =preconfigopts=. The usual cause
 is a dependency that is not in =dependencies=, so =prepare= never loaded
 it and =$EBROOTHDF5= is empty.
 
-4 is =sanitycheck=. Read =sanity_check_paths=, and then ask whether the
-install step actually put the binary where the check is looking, which is
-usually a =files_to_copy= or an =installopts= question rather than a
-check question.
+4 is =sanitycheck=. Read =sanity_check_paths=, then verify whether the
+install step placed the binary at that path; mismatches point to
+=files_to_copy= or =installopts= more often than to the check itself.
 
-The first three are all before =build=, so =--stop=configure= would have
-found every one of them, in the time it takes to unpack and run a
-configure script rather than the time it takes to compile. That is the
-argument for using it while iterating on a new easyconfig: three of the
-four most common failures happen before any compiler runs.
+The first three failures occur before the compile step, unlike that
+install check, so =--stop=configure= catches all three while only
+extracting and running configure. Iterating on a new easyconfig with
+that flag avoids waiting on a compiler for three of the four common
+failures.
 #+end_solution
 #+end_exercise
 

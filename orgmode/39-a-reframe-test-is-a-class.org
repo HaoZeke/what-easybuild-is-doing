@@ -31,7 +31,7 @@
 #+begin_objectives
 1. Read a run-only test and say what it will execute, and how it decides
  it passed.
-2. Say why ReFrame does not look at the exit code.
+2. Say why ReFrame ignores the exit code.
 3. Name the two constraints every test must declare.
 #+end_objectives
 
@@ -43,7 +43,7 @@ The file is a regression test.
 It contains twenty-two lines.
 STREAM is [[cite:mccalpinMemoryBandwidth1995][McCalpin 1995]]: Copy, Scale, Add, Triad.
 The binary prints a checksum line when the arrays match.
-Both CSCS's webinar and the official tutorial begin with it.
+Both the Centro Svizzero di Calcolo Scientifico (CSCS) webinar and the official tutorial begin with it.
 #+begin_src python
 import reframe as rfm
 import reframe.utility.sanity as sn
@@ -73,7 +73,7 @@ Line five breaks that reading.
 The class registers with the framework when the file is imported.
 That registration appears in the output of =reframe -c stream.py -l=.
 Without the decorator the class remains ordinary Python.
-ReFrame does not see the class.
+ReFrame ignores the class.
 =RunOnlyRegressionTest= is the other claim on that line.
 The compile stage performs no operation.
 The test runs an existing executable.
@@ -89,7 +89,7 @@ The tutorial's starting point is =['*']=.
 A claim using this placeholder must be narrowed when the test leaves a laptop.
 Each test must also define a validation function decorated =@sanity_function=.
 ReFrame makes no default assumption about test success.
-ReFrame does not treat a zero process exit as a pass. The exit code is not examined.
+ReFrame ignores the exit code rather than treating a zero process exit as a pass.
 [[cite:karakasisEnablingContinuousTesting2020][Karakasis et al. 2020]] state the design goal as productivity.
 The test writer focuses on logical requirements.
 The framework handles the job script, the scheduler, and the output files.
@@ -102,8 +102,7 @@ The STREAM binary prints =Solution Validates= when the array checksum matches.
 That string is the entire correctness claim of this test.
 The two =@performance_function= methods are optional.
 They extract figures of merit and give them a unit.
-A performance function is a numeric value with a unit.
-They do not determine test *passed* status.
+A performance function returns a numeric value with a unit without changing the test's *passed* status.
 A missing =Copy:= line fails the performance phase.
 The sanity phase remains unaffected.
 * What =reframe -c= actually loads
@@ -117,10 +116,10 @@ The STREAM binary is replaced by one that exits 0 and prints only
 =Copy: 19000.0=. The sanity function is unchanged. Determine whether the test passes, which phase fails, and why the exit code alone is insufficient.
 #+begin_solution
 It fails in the sanity phase. =assert_found= looks for
-=Solution Validates= in =stdout= and does not find it. The exit code
+=Solution Validates= in =stdout= and misses it. The exit code
 is 0 and is never consulted. ReFrame's default is that a test is
 unsuccessful until a sanity function succeeds; an empty or
-partial log is a failed test, not a quiet success.
+partial log counts as a failed test rather than a quiet success.
 #+end_solution
 #+end_exercise
 
@@ -129,25 +128,27 @@ partial log is a failed test, not a quiet success.
 The STREAM test is the opening example of the official [[https://reframe-hpc.readthedocs.io/en/stable/tutorial.html][ReFrame 4 tutorial]]
 ([[https://reframe-hpc.readthedocs.io/en/stable/tutorial.html][tutorial.html]],
 fetched 2026-09-11) and of the CSCS webinar (Karakasis, 2022). The
-claim that ReFrame does not look at the exit code is from the
-pipeline documentation
-([[https://reframe-hpc.readthedocs.io/en/stable/pipeline.html][pipeline.html]]):
-"ReFrame makes no assumption as of what a successful test is; it does
-not even look into its exit code."
+rule that ReFrame ignores the exit code comes from the pipeline
+documentation
+([[https://reframe-hpc.readthedocs.io/en/stable/pipeline.html][pipeline.html]]),
+which states that ReFrame makes no assumption about what counts as a
+successful test and leaves the exit code unexamined.
 
-[[cite:karakasisEnablingContinuousTesting2020][Karakasis et al. 2020]]
-state the three design goals (productivity, portability, robustness)
-and the CSCS, NERSC and OSC deployments.
-[[cite:mccalpinMemoryBandwidth1995][McCalpin 1995]] is STREAM.
+The paper by [[cite:karakasisEnablingContinuousTesting2020][Karakasis et al. 2020]]
+lists the three ReFrame design goals (productivity, portability, robustness)
+and the CSCS, National Energy Research Scientific Computing Center (NERSC),
+and Ohio Supercomputer Center (OSC) deployments of portable sanity and
+performance tests. [[cite:mccalpinMemoryBandwidth1995][McCalpin 1995]] is
+STREAM.
 #+end_detail
 
 #+begin_keypoints
-- A ReFrame test is a decorated Python class. Without =@rfm.simple_test=
- the class is never registered.
-- =RunOnlyRegressionTest= skips compile. The executable is assumed to
- exist.
-- =valid_systems= and =valid_prog_environs= are filters, not comments.
- =['*']= means any.
-- ReFrame does not look at the exit code. A sanity function is the
- verdict, and a missing pattern is a failure.
+- A ReFrame test is a decorated Python class for portable HPC deployments;
+ without =@rfm.simple_test=, the class is never registered.
+- =RunOnlyRegressionTest= skips compile because the executable is expected
+ to exist.
+- =valid_systems= and =valid_prog_environs= are filters rather than
+ comments, and =['*']= means any.
+- ReFrame ignores the exit code. A sanity function provides the verdict,
+ and a missing pattern fails the test.
 #+end_keypoints

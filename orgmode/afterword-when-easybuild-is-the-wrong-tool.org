@@ -61,8 +61,8 @@ The choice is which cost is acceptable.
 - Spack offers real version ranges, per-install resolution, tuned builds, hours per package, and a resolved graph that must be captured to reproduce.  
 - conda-forge gives minutes per environment and identical results on a laptop and a cluster, with binaries built for portability rather than for one instruction set.  
 
-A site operating a large machine typically employs more than one of these systems for different user populations.
-A site that uses more than one of those systems is not failing.
+A site operating a large machine typically runs multiple packaging systems for different user populations.
+Mixing those tools on one cluster is normal practice.
 * The part that transfers
 A pin, a checksum, and a module name are claims. The same
 questions apply to a Spack spec, a conda pin, and a container
@@ -70,12 +70,12 @@ tag: what object, which bytes, which environment.
 * The end of the book
 EasyBuild's design provides exact versions, curated generations, from-source builds and modulefiles for a shared machine with many more users than maintainers.
 Each of those elements is a trade.
-A requirement that changes weekly does not belong in an annual generation.
+A requirement that changes weekly fits a researcher venv outside the annual generation.
 Software without source is a runtime to wrap rather than a build to fake.
 A stack needed only to *have* already exists.
 What survives all of that is a habit of asking what a thing actually says.
 An easyconfig says less than it appears to.
-A toolchain is not a label but the top of a computed hierarchy.
+A toolchain names the top of a computed hierarchy rather than a flat label.
 A toolchain decides what your dependencies are allowed to see.
 A version beside a dependency is an exact pin for one generation and not a minimum.
 A filename is a query.
@@ -86,6 +86,6 @@ None of those are EasyBuild questions.
 EasyBuild is a good place to learn them.
 No default EasyBlock exists.
 No version ranges exist.
-The framework does not guess.
-A tool that does not guess shows where the uncertainty actually is.
+The framework refuses to guess.
+Making every choice explicit shows where the uncertainty actually is.
 The rest is documentation.
