@@ -62,7 +62,7 @@ nitpicky = True
 
 html_theme = "shibuya"
 html_static_path = ["_static"]
-html_extra_path = ["CNAME", "_headers", "robots.txt", "llms.txt"]
+html_extra_path = ["CNAME", "_headers", "_routes.json", "robots.txt", "llms.txt"]
 html_baseurl = "https://hpceb.rgoswami.me/"
 # Typography and layout for long-form reading, layered over the theme rather
 # than replacing it. Scoped to article.yue so navigation keeps the theme's
@@ -159,11 +159,13 @@ epub_exclude_files = [
     ".buildinfo.bak",
     "CNAME",
     "_headers",
+    "_routes.json",
     "robots.txt",
     "llms.txt",
     "sitemap.xml",
     "_static/preview.svg",
     "_static/preview.png",
+    "_static/js/webmcp.js",
 ]
 # eb-transcript.css is deliberately absent from that list. A transcript is
 # static text and renders in the EPUB, so its stylesheet belongs there.
@@ -208,6 +210,90 @@ def _manual_preview(app, pagename, templatename, context, doctree):
     context["meta"] = meta
 
 
+def _write_sota_well_known(app, exception):
+    if exception is not None or app.builder.format != "html":
+        return
+    import hashlib
+    import json
+
+    out = Path(app.outdir)
+    base = "https://hpceb.rgoswami.me"
+    skill_slug = "hpceb"
+    skill_desc = (
+        "Navigate EasyBuild: the file, the tree, and the run — easyconfigs, "
+        "dependency graphs, and HPC build execution."
+    )
+    skill_md = (
+        "---\n"
+        f"name: {skill_slug}\n"
+        f"description: {skill_desc}\n"
+        "---\n\n"
+        "# EasyBuild: the file, the tree, and the run\n\n"
+        f"- Canonical book: {base}/\n"
+        "- Source repository: https://github.com/HaoZeke/what-easybuild-is-doing\n"
+        f"- Concise Markdown index: {base}/llms.txt\n"
+        f"- Sitemap: {base}/sitemap.xml\n"
+        f"- Security contact (RFC 9116): {base}/.well-known/security.txt\n\n"
+        "## Content negotiation\n\n"
+        f"Request `{base}/` with `Accept: text/markdown` for Markdown output.\n"
+    )
+    well_known = out / ".well-known" / "agent-skills"
+    skill_dir = well_known / skill_slug
+    skill_dir.mkdir(parents=True, exist_ok=True)
+    skill_path = skill_dir / "SKILL.md"
+    skill_path.write_text(skill_md, encoding="utf-8")
+    digest = hashlib.sha256(skill_path.read_bytes()).hexdigest()
+    payload = {
+        "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+        "skills": [
+            {
+                "name": skill_slug,
+                "type": "skill-md",
+                "description": skill_desc,
+                "url": f"{base}/.well-known/agent-skills/{skill_slug}/SKILL.md",
+                "digest": f"sha256:{digest}",
+            }
+        ],
+    }
+    (well_known / "index.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (out / ".well-known" / "security.txt").write_text(
+        "-----BEGIN PGP SIGNED MESSAGE-----\n"
+        "Hash: SHA512\n"
+        "\n"
+        "Contact: mailto:rgoswami@ieee.org\n"
+        "Expires: 2027-12-31T23:59:59Z\n"
+        "Encryption: openpgp4fpr:74b1f67d8e43a94a755407689ccce36402cb49a6\n"
+        "Preferred-Languages: en\n"
+        "Canonical: https://hpceb.rgoswami.me/.well-known/security.txt\n"
+        "\n"
+        "-----BEGIN PGP SIGNATURE-----\n"
+        "\n"
+        "iHUEARYKAB0WIQTLWnIjE7Jxfx+YNxaG0nKo6W94UwUCazc3wQAKCRCG0nKo6W94\n"
+        "Ux/tAP4vHxZKMYZKIOqFrrb3KgyMSCZeyGN7KuiE9eArpxrJ4QD/bT80Cr+A0iHx\n"
+        "6TIYUj78TiAqbtMVmFM4aNC6esncVgs=\n"
+        "=KtNq\n"
+        "-----END PGP SIGNATURE-----\n",
+        encoding="utf-8",
+    )
+    not_found = out / "404.html"
+    if not not_found.exists():
+        not_found.write_text(
+            '<!doctype html><html lang="en"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="color-scheme" content="light dark">'
+            '<meta name="robots" content="noindex">'
+            "<title>Page not found | EasyBuild book</title>"
+            "<main><h1>Page not found</h1>"
+            '<p>Return to <a href="/">EasyBuild: the file, the tree, and the run</a>.</p>'
+            "</main></html>\n",
+            encoding="utf-8",
+        )
+
+
 def setup(app):
     app.connect("html-page-context", _manual_preview, priority=620)
     app.connect("doctree-resolved", _uncloak_mailto)
+    app.connect("build-finished", _write_sota_well_known)
