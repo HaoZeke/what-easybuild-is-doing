@@ -42,7 +42,7 @@ An easyblock is Python code executed by EasyBuild.
 The most powerful element in this book is an easyblock.
 The element most frequently used prematurely is an easyblock.
 * The decision, before the code
-EasyBuild 5.3.1 provides 82 generic easyblock classes across 47 modules and 282 software‑specific classes.
+EasyBuild 5.3.1 provides 82 generic easyblock classes across 47 modules and 282 software-specific classes.
 The generic classes exist.
 Three questions are posed in sequence.
 The first two normally resolve the issue.
@@ -76,8 +76,8 @@ EasyBuild locates an easyblock by *computing* its name instead of performing a l
 Software-specific easyblocks are named =EB_<softwarename>= with the name
 escaped: a space becomes =_=, a =-= becomes =_minus_=, and an =_= becomes
 =_underscore_=. So =netCDF-Fortran= gives the class
-=EB_netCDF_minus_Fortran=, which is what
-=encode_class_name('netCDF-Fortran')= returns.
+=EB_netCDF_minus_Fortran=, matching the return value of
+=encode_class_name('netCDF-Fortran')=.
 
 The module filename is a separate, lossier transformation: lowercased,
 dashes to low lines, anything else dropped. =netCDF-Fortran= lives in
@@ -140,14 +140,13 @@ class EB_example(ConfigureMake):
  super(EB_example, self).configure_step()
 #+end_example
 Four things make up the idiom.
-*=self.cfg[...]= is the easyconfig.* Each parameter is readable.
+*=self.cfg[key]= is the easyconfig.* Each parameter is readable.
 =self.cfg.update= appends to a string or list parameter rather than replacing it.
 This matters when the easyconfig also sets the parameter.
 =self.name=, =self.version=, =self.toolchain= and =self.all_dependencies= are shortcuts to frequently used values.
 *=extra_options= is how a parameter is born.* A =@staticmethod= returns a dict of =name: [default, help, category]=.
 The dict merges with the parent's.
-The category is =CUSTOM= for an optional parameter.
-The category is =MANDATORY= for a parameter the easyconfig must set.
+Optional parameters take the =CUSTOM= category, while required parameters take =MANDATORY=.
 After declaration, it becomes a real parameter.
 =eb -a -e EB_example= lists it.
 An easyconfig that misspells it gets the unknown-parameter warning from [[file:21-writing-one-from-nothing.org][Writing one from nothing]].
@@ -163,18 +162,15 @@ Try an easyblock without installing into EasyBuild.
 #+begin_example
 eb example-1.0.eb --include-easyblocks=~/myeb/*.py,~/myeb/generic/*.py
 #+end_example
-=--include-easyblocks= accepts a comma‑separated list of paths.
+=--include-easyblocks= accepts a comma-separated list of paths.
 Paths may be absolute, relative, or globbed.
 It expects generic easyblocks in a subdirectory named =generic=.
 
-The option builds a temporary directory with the correct Python package layout.
-It symlinks the modules into that directory.
-It places the directory first on the Python search path.
-This establishes precedence.
-
-An included easyblock overrides the one EasyBuild provides.
-That is useful for testing.
-It must not remain in a site configuration.
+The option builds a temporary directory with the expected Python package
+layout, symlinks the modules into that directory, and places it first on
+the Python search path. That search-path precedence lets an included
+easyblock override the one EasyBuild provides, which helps during testing
+while staying out of permanent site configuration.
 
 =eb --list-easyblocks=detailed= reports the exact file that was loaded.
 The report includes its path.
@@ -203,7 +199,7 @@ instead if not.
 
 1. A package whose =configure= needs =--with-hdf5= pointing at the HDF5
  module's root.
-2. A package that ships a =Makefile.in= with =CC = gcc= hardcoded, and
+2. A package that distributes a =Makefile.in= with =CC = gcc= hardcoded, and
  has done for six releases.
 3. A package that installs correctly but leaves its binaries in
  =libexec/=, so the module exports nothing on =$PATH=.
@@ -232,15 +228,16 @@ instead if not.
  putting the environment back between them. Reach for an easyblock only
  if the second run needs to *find* the first one's output in a way no
  flag can express, and then say so in a comment. Otherwise the next
- person will assume the iteration would have worked.
+ person will expect the iteration to work.
 #+end_solution
 #+end_exercise
 
 #+ATTR_EB: :id sources-22 :title Where this page comes from :kind sources
 #+begin_detail
-The counts and the =NotImplementedError= were read out of EasyBuild 5.3.1
-as installed on 2026-09-10: 82 generic classes in 47 modules and 282
-software-specific ones, from =eb --list-easyblocks= and the package tree.
+The easyblock counts and the =NotImplementedError= step defaults were read
+out of EasyBuild 5.3.1 as installed on 2026-09-10: 82 generic classes in
+47 modules and 282 software-specific easyblocks, from =eb --list-easyblocks=
+and the package tree.
 
 Upstream documentation, fetched 2026-09-10:
 
@@ -249,22 +246,21 @@ Upstream documentation, fetched 2026-09-10:
 - [[https://docs.easybuild.io/hooks/][hooks]]: the most reliable published enumeration of the steps
 - [[https://docs.easybuild.io/easybuild-v5/run_shell_cmd/][the run_shell_cmd migration]]
 
-One caution repeated in the page
-implementing-easyblocks page documents the EasyBuild 4 shell API
-(=run_cmd=, =run_cmd_qa=) and imports =LooseVersion= from =distutils=,
-which was removed from Python's standard library in 3.12. The framework's
-own step methods use =run_shell_cmd=.
+One caution applies to the =implementing-easyblocks= documentation page: it
+still shows the EasyBuild 4 shell API (=run_cmd=, =run_cmd_qa=) and imports
+=LooseVersion= from =distutils=, which Python 3.12 removed from the standard
+library. The framework's own step methods call =run_shell_cmd= instead.
 #+end_detail
 
 #+begin_keypoints
-- Reach for =configopts= first, a generic easyblock second, and your own
- code only when more than one easyconfig will need it.
-- =configure_step=, =build_step= and =install_step= are the three the
- abstract class does not implement.
-- =extra_options= is how a parameter is born; =setvar= is how an
- environment variable is set so the dry run can see it.
-- =--include-easyblocks= shadows the shipped easyblock, and
- =--list-easyblocks=detailed= is how to confirm which file loaded.
-- Under =--module-only= fetch, extract, patch, configure, build, test and install do not run, so state carried between
- steps arrives as =None=.
+- =configopts= is the first choice, a generic easyblock is the second, and
+  custom code belongs only where multiple easyconfigs need it.
+- The abstract =EasyBlock= class leaves =configure_step=, =build_step= and
+  =install_step= unimplemented.
+- =extra_options= registers a new parameter, and =setvar= updates an
+  environment variable so the dry run records it.
+- =--include-easyblocks= overrides the built-in easyblock, and
+  =--list-easyblocks=detailed= confirms which file loaded.
+- Under =--module-only=, EasyBuild skips fetch, extract, patch, configure,
+  build, test and install, so state carried between steps arrives as =None=.
 #+end_keypoints

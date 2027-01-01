@@ -30,30 +30,29 @@
  with EasyBuild's eighteen steps.
 #+end_prerequisites
 EasyBuild runs eighteen named steps in order using the same list for each package.
-ReFrame runs six stages in order using the same list for each test.
+ReFrame runs six sequential stages on every test.
 The stage names come from the pipeline documentation ReFrame 4.10:
 
 | Stage | What it does |
 |---+---|
 | setup | partition, environment, stage path, job descriptor |
-| compile | copy sources, build. No‑op on a run‑only test |
+| compile | copy sources, build. No-op on a run-only test |
 | run | write the job script, submit it |
 | sanity | run the sanity function against the output |
 | performance | extract figures of merit, compare to references |
 | cleanup | copy artifacts out, delete the stage directory |
 
-A test that fails in =sanity= has already been compiled and run.
-A test that fails in =setup= has not been compiled or run.
+A failure in =sanity= means the test compiled and ran, whereas a failure in =setup= stops before compilation or execution.
 The =FAILURE INFO= block names the failing phase first, the same way EasyBuild names a step.
-* Loading is not the pipeline
+* Loading precedes the pipeline
 Before any stage execution, ReFrame builds each discovered test by importing its file and invoking =__init__=.
 Each test is instantiated regardless of its suitability for the current system.
 After loading, the framework filters tests using system, environment and command-line criteria, and then *clones* each remaining test for every (partition, environment) combination.
 That clone is the test case.
 The original object is not scheduled for execution.
-Work performed in =__init__= or a post‑init hook executes for tests that will later be skipped, as noted on the pipeline page.
+Work performed in =__init__= or a post-init hook executes for tests that will later be skipped, as noted on the pipeline page.
 Expensive setup should be placed in =setup= or a later stage, not during construction.
-=init= does not constitute a pipeline stage.
+=init= sits outside the six pipeline stages.
 Hooks may still attach to it (=@run_after('init')=).
 A portable test leaves the machine in the config and illustrates this pattern.
 * Where each stage runs
@@ -72,39 +71,32 @@ It may be local or remote.
 | performance | ReFrame |
 | cleanup | ReFrame |
 
-Sanity reads files that the run stage wrote on the host after the job finished.
-Performance reads files that the run stage wrote on the host after the job finished.
+Both sanity and performance are run on the host after job completion, reading the files written by the run stage.
 A sanity function that opens a path existing only on the compute node will not find it.
-The path must be in the stage directory.
-The stage directory must be shared.
-The EESSI configuration comments state that the stagedir must be a shared directory.
-The stagedir must be available on every node that will run a test.
+The path must reside in the shared stage directory.
+EESSI configuration comments require a shared stagedir accessible from every node that runs a test.
 Compile and run are asynchronous from version 3.10.
 The stage splits into submit and wait.
 A failure report can name =compile_complete= or =run_complete= instead of =compile= or =run=.
 =run= means the job script was submitted.
 =run_complete= means the job finished.
 The wait returned.
-A test stuck in the queue fails in =run_complete=.
-It does not fail in =run=.
+A test stuck in the queue fails in =run_complete= rather than in =run=.
 * Two execution policies
 Serial mode: each test enters the pipeline only after the preceding test has exited.
 Compile and run still execute for every test.
 The wait falls between tests rather than inside a compile or run stage.
 
 Asynchronous mode: multiple tests run concurrently.
-When a test reaches compile or run, ReFrame does not block.
-ReFrame then selects the next case.
-A concurrency limit (=max_jobs= on the partition, =max_local_jobs= on the host) limits the number of jobs submitted.
+When a test reaches compile or run, ReFrame continues immediately to the next case without blocking.
+A concurrency limit (=max_jobs= on the partition, =max_local_jobs= on the host) caps the number of jobs submitted.
 This configuration is the default for cluster use.
-A suite of thirty GROMACS cases does not submit thirty jobs simultaneously unless the partition permits it.
+A suite of thirty GROMACS cases submits only as many concurrent jobs as the partition concurrency limit permits.
 
-The time printed for the run stage is ReFrame's time, measured from submission.
-It includes queue time.
-It does not represent the binary's runtime.
+For every submitted job, the elapsed time printed for the run stage is ReFrame's own timer from submission, which includes queue wait instead of measuring the binary's runtime alone.
 * Hooks
 A method decorated with =@run_before('run')= or =@run_after('setup')= executes at that edge.
-The official tutorial and the EESSI mixin place the machine‑dependent numbers in hooks instead of the class body.
+The official tutorial and the EESSI mixin place the machine-dependent numbers in hooks instead of the class body.
 The class body is evaluated at load time before =current_partition= exists.
 #+begin_src python
 @run_after('init')
@@ -141,23 +133,23 @@ Four reports. For each, name the stage, and say whether the job ran.
 #+ATTR_EB: :id sources-40 :title Where this page comes from :kind sources
 #+begin_detail
 [[https://reframe-hpc.readthedocs.io/en/stable/pipeline.html][How
-ReFrame Executes Tests]], ReFrame 4.10.3, fetched 2026-09-11: the
+ReFrame Executes Tests]], ReFrame 4.10.3, fetched 2026-09-11, documents the
 six stages, the load-filter-clone sequence, the two execution
 contexts, serial against asynchronous, and the
 =compile_complete= / =run_complete= split (changed in 3.10.0).
 
-[[cite:karakasisEnablingContinuousTesting2020][Karakasis et al. 2020]],
-figure of the pipeline, and the 5th EasyBuild User Meeting talk
-for the same six names in the EasyBuild-adjacent setting.
+[[cite:karakasisEnablingContinuousTesting2020][Karakasis et al. 2020]]
+provides the pipeline figure for those six stages, and the 5th EasyBuild
+User Meeting talk uses the same six stage names in the EasyBuild setting.
 #+end_detail
 
 #+begin_keypoints
-- Six stages, in order: setup, compile, run, sanity, performance,
- cleanup. A run-only test no-ops compile.
-- Construction is not a stage. =__init__= runs for tests that will be
- skipped.
-- Sanity and performance run on the ReFrame host, against files the
- job wrote. The stage directory has to be shared with the nodes.
+- The six pipeline stages run in order: setup, compile, run, sanity,
+ performance, cleanup; a run-only test no-ops compile.
+- Construction precedes the six stages, so =__init__= runs even for tests
+ that will be skipped.
+- Sanity and performance run on the ReFrame host against files the
+ job wrote, so the stage directory has to be shared with the nodes.
 - =run= is submit; =run_complete= is wait. A queued job fails in the
  second.
 #+end_keypoints

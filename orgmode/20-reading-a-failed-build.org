@@ -36,7 +36,7 @@ It is a reading skill rather than a repertoire of fixes.
 The material here is a real failure.
 It was produced on purpose.
 It is small enough to run anywhere.
-A tiny archive, =wobble-1.0.tar.gz=, contains one shell script at =wobble-1.0/bin/wobble=.
+A small archive, =wobble-1.0.tar.gz=, contains one shell script at =wobble-1.0/bin/wobble=.
 A recipe installs it with the =Tarball= easyblock.
 The recipe then runs it.
 #+begin_src easyconfig :widget parse :fails "on purpose, and working out how is the next block"
@@ -61,10 +61,9 @@ order: which of the eighteen steps fails, and what the exit code is.
 #+begin_reveal
 =postproc=, and 127.
 
-=postproc=
-during it, so configure, build and install all succeeded. 127
-is the shell's code for a command that is not there: the file being run
-does not exist at the path the easyconfig named.
+=postproc= runs =postinstallcmds=, so configure, build and install all
+succeeded. Exit code 127 is the shell's code for a missing command: the
+file being run is absent from the path the easyconfig named.
 
 If the prediction was a licence error from =--check-licence=, that is the
 reading the flag invites and the exit code rules out.
@@ -88,14 +87,13 @@ ERROR: Shell command failed!
 ERROR: Installation of wobble-1.0.eb failed: shell command 'wobble ...'
 failed with exit code 127 in postproc step for wobble-1.0.eb
 #+end_src
-Six fields are presented.
-They are not equally useful.
-The order to read them is not the order they are printed.
-*The exit code, first.* 127 is the shell's code for "command not found", not a licence or permissions problem.
+Six fields are presented, with unequal diagnostic value and a reading
+order different from their printed order.
+*The exit code, first.* 127 is the shell's code for "command not found" rather than a licence or permissions error.
 The command being run is absent.
 A single number has ruled out most of the search space.
 =126= indicates "found but not executable".
-=2= usually signals a usage error.
+=2= commonly signals a usage error.
 A =make= failure is typically =2=.
 The real cause lies further up.
 *Then the step.* =in postproc step= indicates that the install already happened.
@@ -103,9 +101,9 @@ The problem is not in configure, build or install.
 *Then the working directory.* The command ran in =.../wobble-1.0/bin=, which is one level deeper than the archive's top.
 Nothing in the easyconfig requested that.
 * Why the start directory moved
-EasyBuild does not treat the extraction directory as the build directory.
+EasyBuild distinguishes the extraction directory from the build directory.
 It looks for the real top of the source tree.
-The rule is worth knowing [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]]'s failure.
+That rule explains [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]]'s failure.
 #+ATTR_EB: :id start-dir-descent :title How the start directory is guessed :kind reference
 #+begin_detail
 =find_base_dir= in [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/tools/filetools.py][easybuild/tools/filetools.py]], verified against
@@ -123,30 +121,22 @@ while len(lst) == 1:
 #+end_example
 It descends *while there is exactly one entry*.
 It skips dotfiles and a directory named =easybuild=.
-The following table shows the mapping.
+Archive layouts map to start directories as listed below:
 
 | The archive contains | The start dir becomes |
 |---+---|
-| =pkg-1.0/= with several entries | =pkg-1.0= |
-| =pkg-1.0/src/= and nothing else | =pkg-1.0/src= |
-| =pkg-1.0/bin/wobble= and nothing else | =pkg-1.0/bin= |
+| =pkg-1.0/= with multiple entries | =pkg-1.0= |
+| =pkg-1.0/src/= alone | =pkg-1.0/src= |
+| =pkg-1.0/bin/wobble= alone | =pkg-1.0/bin= |
 | two top-level directories | the extraction directory itself |
 
 An explicit =start_dir= resolves relative to that result.
 A =start_dir= suitable for a git checkout may be wrong for a release tarball of the same software.
 #+end_detail
-That rule (see [[dive:start-dir-descent]]) represents the entire failure. =wobble-1.0= contained exactly one entry, =bin=. =bin= also contained a single entry. EasyBuild descended twice. =Tarball= copied the contents of *that* directory into the install prefix. The install tree is:
-=%(installdir)s/bin/wobble= does not exist.
-=%(installdir)s/wobble= exists.
-Exit 127 reported the condition.
-There are two ways to fix it.
-The ways are not equivalent.
-=start_dir = ''= stops the descent.
-=bin/wobble= is the location the recipe expects.
-Alternatively, the =postinstallcmds= line is corrected to the existing path.
-The first changes the layout the module exports.
-The layout is what a user encounters.
-The layout is usually the correct one.
+That rule (see [[dive:start-dir-descent]]) accounts for the entire failure.
+=wobble-1.0= contained one entry (=bin=), and =bin= contained one file, so
+EasyBuild descended twice and =Tarball= copied the inner directory straight
+into the install prefix:
 #+begin_src ebtranscript :source "EasyBuild 5.3.1 from PyPI, local workstation, 2026-09-10" :caption "Not the tree the easyconfig assumed"
 $ ls -la ebtest/software/wobble/1.0/
 total 4
@@ -154,17 +144,12 @@ drwxr-xr-x 2 user     user     60 Sep 10 07:06 .
 drwxr-xr-x 3 user     user     60 Sep 10 07:06 ..
 -rwxr-xr-x 1 user     user     26 Sep 10 07:06 wobble
 #+end_src
-=%(installdir)s/bin/wobble= is missing.
-=%(installdir)s/wobble= is present.
-Exit 127 indicates failure.
-Two fixes exist.
-The fixes differ.
-=start_dir = ''= stops the descent.
-=bin/wobble= matches the recipe expectation.
-=postinstallcmds= can be corrected to the existing path.
-The first fix changes the exported module layout.
-The exported module layout is what the user sees.
-The exported layout is usually correct.
+=%(installdir)s/bin/wobble= is missing while =%(installdir)s/wobble= is
+present, producing exit 127.
+Two non-equivalent fixes exist: setting =start_dir = ''= stops the descent
+so =bin/wobble= matches the recipe and exports the layout users expect,
+whereas editing =postinstallcmds= adapts to the flattened path. In most
+cases the first fix is the right one.
 #+ATTR_EB: :id EB-Failure-2 :title Read this log fragment
 #+begin_exercise
 A log you have never seen, opened at the end and scrolled up:
@@ -205,70 +190,34 @@ The second location will confirm the successful completion of those steps.
  twelve steps before the check are not suspects.
 
 2. It rules out a compile failure and a link failure of the thing =make=
- built. It does not tell you that =make install= put anything where the
- easyconfig expected, and it does not tell you that what got built is
- named =libfoo.so=: a library built as =libfoo.so.1.2= with no
- development symlink passes =make= and fails this check.
+ built. What remains open is whether =make install= placed anything where
+ the easyconfig expected, or whether the built library is named =libfoo.so=:
+ a library built as =libfoo.so.1.2= with no development symlink passes
+ =make= and fails this check.
 
-3. First the install directory, which is still there
+3. First inspect the install directory, which stays on disk to show
  whether the file exists under another name or in another directory.
  Then the =install= step's own commands in the log, which settle whether
  the build system was told a prefix it disagreed with. Nothing in the
  configure output is worth reading until those two are answered.
 #+end_solution
 #+end_exercise
-The error block lists the command, the exit code, the cwd, and a path to =out.txt=.
-Open that file.
-Two logs exist.
-Identifying which appears on the page prevents confusion.
-A *temporary* log per =eb= invocation is announced as =Temporary log file in case of crash /tmp/eb-*/easybuild-*.log=.
-The temporary log is removed when the run succeeds.
-A log per installation is named using =easybuild-%(name)s-%(version)s-%(date)s.%(time)s.log=.
-On success the log is copied into =<installdir>/easybuild/=.
-The log remains with the software.
-The line at the end of a failed run is =Results of the build can be found in the log file(s)...=.
-The line refers to the second log.
-=eb --last-log= prints the path to the most recent log.
-It globs the log path.
-It retains only files owned by the current uid.
-It returns the newest file by modification time.
-On a shared build machine it finds *your* last log rather than the machine's.
-It implies =--terse=.
-It enables =vim $(eb --last-log)= to work.
-The reading order is often misunderstood.
-*Start at the end and work upward.* The last error usually represents fallout.
-*Search for the step markers*, not for the word error.
-=Starting configure step= and =Running method configure_step part of step configure= split the log into the eighteen sections described in [[file:13-how-a-build-executes.org][How a build executes]].
-Knowing the current environment section narrows the search.
-*Search for a command rather than a complaint.* =running shell command= (or =INFO running cmd= in older logs) lists every command with its working directory and exit code.
-Those are the facts.
-Searching for =error= yields a compiler's opinion of a header file.
 * The log, and how to search it
 The error block lists the command, the exit code, the cwd, and a path to =out.txt=.
-The output is not inlined.
-Open that file.
-There are two of them.
-Knowing which one is on the page saves confusion.
-A *temporary* log per =eb= invocation is announced as =Temporary log file in case of crash /tmp/eb-*/easybuild-*.log=.
-The temporary log is removed when the run succeeds.
-A log per installation is named from =easybuild-%(name)s-%(version)s-%(date)s.%(time)s.log=.
-On success the log is copied into =<installdir>/easybuild/=.
-The log stays with the software.
-The line at the end of a failed run is =Results of the build can be found in the log file(s)...=.
-The line points at the second.
-=eb --last-log= prints the path to the most recent one.
-It globs the log path, keeps only files owned by your uid, and returns the newest by modification time.
-On a shared build machine it finds *your* last log rather than the machine's.
-It implies =--terse=.
-=vim $(eb --last-log)= works.
-Then the reading order is the part people get wrong.
-*Start at the end and work upward.* The last error is usually fallout.
+The output is not inlined; open that file.
+Two logs exist, and knowing which one is on the page saves confusion.
+A *temporary* log per =eb= invocation is announced as =Temporary log file in case of crash /tmp/eb-*/easybuild-*.log= and is removed when the run succeeds.
+A per-installation log is named =easybuild-%(name)s-%(version)s-%(date)s.%(time)s.log=, copied into =<installdir>/easybuild/= on success so it stays with the software.
+The line at the end of a failed run, =Results of the build can be found in the log file(s)...=, points at the second log.
+=eb --last-log= prints the path to the most recent log by globbing the log path, retaining only files owned by your uid, and returning the newest by modification time.
+On a shared build machine it finds *your* last log rather than the machine's, implies =--terse=, and makes =vim $(eb --last-log)= work.
+Reading order is the part people get wrong.
+*Start at the end and work upward.* The last error is commonly fallout.
 *Search for the step markers*, not for the word error.
 =Starting configure step= and =Running method configure_step part of step configure= divide the log into the eighteen sections from [[file:13-how-a-build-executes.org][How a build executes]].
-Knowing which one the environment is in narrows everything.
+Knowing which section the environment is in narrows everything.
 *Search for a command rather than a complaint.* =running shell command= (or =INFO running cmd= in older logs) finds every command with its working directory and exit code beside it.
-It is a list of facts.
-Searching for =error= finds a compiler's opinion of a header file.
+It is a list of facts, whereas searching for =error= finds a compiler's opinion of a header file.
 #+ATTR_EB: :id log-search-patterns :title Patterns worth searching a build log for :kind reference
 #+begin_detail
 From EasyBuild's own troubleshooting guidance, with what each is good
@@ -289,7 +238,7 @@ And the one to avoid: a bare =error=, which matches every occurrence of
 the word in every configure script's prose.
 
 The rule that matters more than the list: *look for the first error, not
-the last*. Later errors are usually consequences.
+the last*. Later errors are commonly consequences.
 #+end_detail
 The two paths in the error block form the portion requiring habit changes.
 =out.txt= is the command's own complete output.
@@ -301,7 +250,7 @@ $ cat /tmp/eb-ctnn91ni/run-shell-cmd-output/wobble-96mpj6ai/out.txt
 No such file or directory
 #+end_src
 Executing it launches a shell whose environment originates from the sibling =env.sh=, with the failing command placed as the previous history entry.
-The loop consists of pressing up, editing, running and repeating, using the environment that the build actually used rather than an approximation.
+The loop is simple: press up, edit, run, and repeat inside the exact environment the build used rather than an approximation.
 This corresponds to [[file:14-the-isolation-policy.org][The isolation policy]].
 The login shell differs from the build's environment.
 A command that succeeds in one and fails in the other provides no output until the environment is identified.
@@ -324,56 +273,18 @@ else
  BASH_ENV=$EB_SCRIPT_DIR/env.sh bash "$@"
 fi
 #+end_src
-Successful installation cleans up its build directory.
-Failed installation does not clean up its build directory.
-The behavior is deliberate.
-The mechanism is the step list.
-=cleanup= is the fourteenth of the eighteen steps.
-A build that fails in =configure= never reaches =cleanup=, regardless of =--cleanup-builddir=.
-For an autotools build, =config.log= remains in the build directory and contains the actual compiler invocations configure tried and their actual output.
-For CMake, =CMakeFiles/CMakeOutput.log= and =CMakeFiles/CMakeError.log= remain.
-Both logs contain information that the EasyBuild log does not.
-No process cleans the tree afterwards.
-A build path filling with failed attempts is a normal way for a shared build machine to run out of disk.
+* What is left behind
+A successful installation cleans up its build directory, whereas a failed one keeps it intact.
+That retention is deliberate because the wreckage is the evidence.
+The mechanism is the step list: =cleanup= is the fourteenth of the eighteen steps, so a build failing in =configure= never reaches it regardless of =--cleanup-builddir=.
+For an autotools build, =config.log= remains in the build directory with the actual compiler invocations and output that configure tried.
+For CMake, =CMakeFiles/CMakeOutput.log= and =CMakeFiles/CMakeError.log= remain, recording details absent from the EasyBuild log.
+No automated process clears failed trees afterwards, so build paths accumulating failed attempts are a common way for a shared build machine to run out of disk.
 Three options change where a failure happens.
-=--stop=<step>= ends the run cleanly after a named step.
-The run can stop at =configure= and allow inspection of its output.
-=-x=, the extended dry run, walks the whole procedure without performing any actions and reports what it would run.
-The dry run ends with =(no ignored errors during dry run)= when nothing went wrong.
-The limit is exactly the one from An easyconfig is Python.
-The dry run never extracts anything.
-A fault that depends on the contents of an archive is invisible to the dry run.
-This page's failure would pass a dry run.
-=--trace= is on by default in EasyBuild 5.
-=--trace= causes the run above to print the working directory and the source checksums as it proceeds.
-Turning =--trace= off is possible.
-Disabling =--trace= is rarely advisable.
-* What is left behind, and what is not
-A successful installation cleans up its build directory.
-A failed one does not.
-That is deliberate.
-The wreckage is the evidence.
-The mechanism is the step list.
-=cleanup= is the fourteenth of the eighteen steps.
-A build that fails in =configure= never reaches it, whatever =--cleanup-builddir= says.
-What remains, for an autotools build, is =config.log= in the build directory.
-=config.log= contains the actual compiler invocations configure tried and their actual output.
-For CMake it is =CMakeFiles/CMakeOutput.log= and =CMakeFiles/CMakeError.log=.
-Both say things the EasyBuild log does not.
-Nobody cleans the tree afterwards.
-A build path filling with failed attempts is a normal way for a shared build machine to run out of disk.
-Three options change where a failure happens.
-=--stop=<step>= ends the run cleanly after a named step.
-The run can stop at =configure= and go look at what it produced.
-=-x=, the extended dry run, walks the whole procedure without doing any of it.
-It reports what it *would* run.
-It ends with =(no ignored errors during dry run)= when nothing went wrong.
-Its limit is exactly the one from An easyconfig is Python.
-It never extracts anything.
-A fault that depends on the contents of an archive is invisible to it.
-This page's failure would pass a dry run.
-=--trace= is on by default in EasyBuild 5.
-It is the reason the run above printed the working
+=--stop=<step>= ends the run cleanly after a named step, letting you stop at =configure= and inspect its output.
+=-x=, the extended dry run, walks the whole procedure without executing it, reports what it *would* run, and ends with =(no ignored errors during dry run)= when clean.
+Its limit matches [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]]: because it never extracts archives, any fault inside an archive stays invisible to it, so this page's failure passes a dry run.
+=--trace= is on by default in EasyBuild 5, printing the working directory and source checksums as the build proceeds; disabling it is rarely advisable.
 #+ATTR_EB: :id EB-Failure-1 :title Four failures, four first moves
 #+begin_exercise
 For each, say what you read first and what you would rule out with it.
@@ -448,5 +359,5 @@ actually returns.
 - A failed build keeps its build directory, and =config.log= or
  =CMakeError.log= in it says what the build system actually tried.
 - =cmd.sh= reproduces the failing command in the environment it failed in;
- =eb -x= cannot see any fault that depends on the contents of an archive.
+ =eb -x= misses any fault that depends on the contents of an archive.
 #+end_keypoints

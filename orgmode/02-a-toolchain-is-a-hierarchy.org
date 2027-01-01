@@ -9,13 +9,13 @@
 #+end_export
 
 #+begin_questions
-- What does =foss-2025a= name, if it is not a label?
+- What structure does =foss-2025a= name?
 - Which toolchains may a =foss= package depend on?
 - Is =system= in the default hierarchy walk?
 #+end_questions
 
 #+begin_objectives
-1. Say what a toolchain names, and why it is not a label.
+1. Say what a toolchain names and what structure it encodes.
 2. Given a package's toolchain, say which other toolchains its
  dependencies may have been built with.
 3. Recognise a =_verify_toolchain= failure as belonging to the toolchain
@@ -52,13 +52,12 @@ toolchain = {'name': 'foss', 'version': '2025a'}
 The structure defines which versions of which libraries a package on this toolchain may see.
 [[cite:geimerModernScientificSoftware2014][Geimer, Hoste and McLay 2014]] explains the *module* tree shape.
 A Core compiler extends =$MODULEPATH= into a Compiler layer.
-An MPI extends the Compiler layer again.
+A Message Passing Interface (MPI) layer extends the Compiler layer again.
 The user types =WRF/3.5= instead of =WRF/3.5-GCC-4.8.2-OpenMPI-1.7.3=.
 [[cite:alvarezScientificSoftwareManagement2016][Alvarez, O'Cais, Geimer and Hoste 2016]] add a layer under the compilers, =GCCcore=.
-CMake does not rebuild once per toolchain.
+CMake builds once under =GCCcore= and serves every toolchain above it.
 Query the sample.
-The line does not name a single toolchain.
-The line names a list.
+The line names an ordered list of toolchains rather than a single entry.
 * The list has an order, and the order does work
 The function =get_toolchain_hierarchy= is defined in [[https://github.com/easybuilders/easybuild-framework/blob/develop/easybuild/framework/easyconfig/easyconfig.py][easybuild/framework/easyconfig/easyconfig.py]].
 The docstring describes its output.
@@ -70,18 +69,16 @@ toolchain.
 Within the =foss= family, the members are =GCCcore=, =GCC=, =gompi=, =gfbf= and =foss=.
 Each member is a distinct toolchain and is provided as a module.
 The package declares the last one and may depend on artifacts built with any of them.
-The ordering is significant and does not follow a simple linear sequence.
+The ordering is significant and branches instead of forming a simple linear sequence.
 =GCCcore= precedes =GCC=, which precedes both =gompi= and =gfbf=, and both precede =foss=.
-The two middle entries occupy the same hierarchical level: =gompi= equals =GCC= plus MPI, =gfbf= equals =GCC= plus numerical libraries, and neither is built atop the other.
+Both middle entries are peers at the same hierarchical level: =gompi= pairs =GCC= with MPI, while =gfbf= pairs =GCC= with numerical libraries, and neither sits atop the other.
 A displayed list must place one of them first.
 The choice carries no semantic weight.
 The sample shows this behavior.
-A =foss= package may depend on a =GCCcore= build.
-A =GCCcore= package may not depend on a =foss= build.
-Courtesy does not influence this relationship.
-The hierarchy of a =GCCcore= package does not contain =foss=.
-A =foss= dependency is never considered.
-The system reports the inability to locate the required item on disk.
+A =foss= build can require a =GCCcore= dependency, while the reverse direction is forbidden.
+Hierarchy rules enforce this asymmetry rather than convention.
+A =GCCcore= package lists only =system= and =GCCcore= in its hierarchy, leaving =foss= absent.
+The resolver ignores any =foss= dependency and reports the requested module missing on disk.
 * The shape is a graph
 The =foss= line forms a chain.
 The example is poor for understanding the code's behavior.
@@ -100,14 +97,13 @@ EasyBuild's own docstring selects a more complex example and illustrates it.
  (system)
 #+end_example
 Two toolchains reside at the same hierarchical level and share a common ancestor.
-The walk cannot be described as "follow =SUBTOOLCHAIN= upward until it runs out".
-A comment in the implementation notes that the search is breadth‑first.
+The walk is more general than following a single =SUBTOOLCHAIN= link upward until it ends.
+A comment in the implementation notes that the search is breadth-first.
 The search must consider the potential for multiple subtoolchains.
 The asterisks indicate that =GCCcore= is *optional*.
 A toolchain class includes an =OPTIONAL= attribute.
 An optional level is counted only when present.
-The hierarchy of =foss-2025a= is not a property of the literal string =foss-2025a=.
-It reflects the installed configuration.
+The hierarchy of =foss-2025a= comes from the installed toolchain configuration rather than the literal string =foss-2025a=.
 #+ATTR_EB: :id EB-Toolchain-1 :title What may this package depend on
 #+begin_exercise
 Ask the sample above for =foss-2025a= and read the members back.
@@ -124,18 +120,16 @@ Now suppose you are writing an easyconfig whose toolchain is
 #+begin_solution
 Your package is on =GCCcore=, so its hierarchy is =system= then
 =GCCcore-14.2.0=, and nothing above. A dependency built with =GCC=,
-=gompi=, =gfbf= or =foss= is not a candidate.
+=gompi=, =gfbf= or =foss= sits outside that hierarchy walk and is excluded.
 
-The direction is the thing people invert. A =foss= package may depend on
-a =GCCcore= build. A
-=GCCcore= package may not depend on a =foss= build
-in the =GCCcore= one.
+People often invert the direction of this hierarchy. Every =foss= package
+can reach down to a =GCCcore= build, whereas a =GCCcore= package stops at
+its own layer and never reaches up to =foss=.
 
-Your colleague is reading =module avail=, which lists what is installed.
-The robot is asking a different question: what is installed *and in this
-package's hierarchy*. The module is there, not a candidate. The
-error says it cannot be found
-questions.
+Your colleague is reading =module avail=, which lists every installed
+module on the machine. The robot asks which installed module also
+belongs to this package's hierarchy. Even when the =foss= module exists on
+disk, the robot excludes it from the candidates and reports it missing.
 #+end_solution
 #+end_exercise
 
@@ -145,10 +139,10 @@ The same docstring then qualifies the bottom of the list.
 The system toolchain is considered the most minimal subtoolchain only
 if the =add_system_to_minimal_toolchains= build option is enabled.
 #+end_quote
-The option changes the walk only when a dependency does not name a toolchain.
+The option changes the walk only when a dependency omits its toolchain.
 =('CUDA', '12.9.1', '', SYSTEM)= still finds the SYSTEM module with or without a flag.
-By default the option does not treat a bare =('zlib', '1.3.1')= as also try SYSTEM.
-A foss package that omitted the fourth field looks for =zlib/1.3.1-foss-…= or a foss subtoolchain, not =zlib/1.3.1=.
+By default the option leaves a bare =('zlib', '1.3.1')= confined to the toolchain hierarchy without consulting SYSTEM.
+A foss package that omitted the fourth field looks for =zlib/1.3.1-foss-...= or a foss subtoolchain instead of =zlib/1.3.1=.
 * What a toolchain module has to contain
 A toolchain occupies a graph position.
 The toolchain also is a module.
@@ -162,7 +156,7 @@ The function =_verify_toolchain= in [[https://github.com/easybuilders/easybuild-
 Three properties of that check together make it unfixable from an easyconfig.
 It reads only the *direct* dependencies of the toolchain module.
 The call used is =dependencies_for(mod_name,..., depth=0)=.
-A transitively arriving library does not count.
+Transitive libraries are ignored.
 It matches on module *name*; versions and versionsuffixes are invisible to it.
 Elements are dropped from the expected set only when they are optional and absent, and the base =is_required= returns =True= for all elements.
 A subclass must explicitly opt an element out; no element is omitted accidentally.
@@ -181,8 +175,8 @@ In practice this means moving to a generation whose toolchain modules already in
 =get_toolchain_hierarchy= contains this, in full:
 
 #+begin_quote
-Stopgap solution until deprecated compiler-only NVHPC toolchain is
-removed. Both the new and old NVHPC toolchains share the same name, we
+Stopgap solution until deprecated compiler-only =NVHPC= toolchain is
+removed. Both the new and old =NVHPC= toolchains share the same name, we
 need to selectively filter one out based on the version of the
 toolchain.
 #+end_quote
@@ -192,7 +186,7 @@ A =TODO: delete with EasyBuild 6.0= note appears beside it.
 When =foss-2025a= is used as a label, the code becomes unnecessary.
 
 #+begin_keypoints
-- A toolchain is a list with an order, not a label.
+- A toolchain is an ordered list of compatible subtoolchains.
 - =get_toolchain_hierarchy= names the legal dependency toolchains.
 - =_verify_toolchain= runs in =prepare=, before any unpack.
 #+end_keypoints

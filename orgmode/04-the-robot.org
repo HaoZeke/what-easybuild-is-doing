@@ -23,17 +23,17 @@
 #+end_export
 
 #+begin_questions
-- What is a bare =.eb= filename, if it is not a path?
+- What does a bare =.eb= filename query when given without a directory?
 - Where do the defaults go in ~--robot-paths=/my/site:~?
-- Which list is the site's, not EasyBuild's?
+- Which list belongs to the site rather than EasyBuild?
 #+end_questions
 
 #+begin_objectives
 1. Say what a bare easyconfig filename is, and what resolves it.
 2. Read a =--robot-paths= value and say which element is the
- shipped EasyBuild defaults.
-3. Name the three lists the robot consults, and say which one is not
- EasyBuild's to set.
+ bundled EasyBuild defaults.
+3. Name the three lists the robot consults, and say which one sits outside
+ EasyBuild's control.
 #+end_objectives
 
 The command is this:
@@ -49,9 +49,7 @@ The =-r= caused this.
 It is short for =--robot=.
 This page explains its function.
 It also explains its search locations.
-The sample is a toy robot.
-It walks a canned universe bundled with the page.
-It does not walk the site.
+The sample is a toy robot walking a canned universe bundled with the page rather than a live site.
 Change Python from =3.13.1= to =3.11.3= to observe a dependency being removed.
 #+begin_src easyconfig :widget solve :hydrate load :universe canned-foss-2025a
 name = 'GROMACS'
@@ -75,8 +73,7 @@ That works.
 EasyBuild resolves it against an ordered list of directories, the *robot path*, and resolves every discovered dependency in the same manner.
 No distinction in kind separates "find the requested easyconfig" from "find a dependency of the requested easyconfig".
 The same query yields the same path.
-The relevant question is never "why can EasyBuild not find the dependency".
-The relevant question is "what is on the robot path".
+Skip asking why EasyBuild missed a dependency, and inspect what sits on the robot path instead.
 * The robot path, and the empty element
 =--robot-paths= determines the setting.
 The default consists of the easyconfigs supplied with the EasyBuild installation.
@@ -133,7 +130,7 @@ follows from it.
 A has one element and no empty one, so the defaults have nowhere to go
 and your directory replaces them. That is the answer to question 2, and
 it is the common mistake: the robot no longer sees every package
-EasyBuild ships with.
+EasyBuild bundles.
 
 B has two elements, the second empty, so it reads: yours, then the
 defaults. That is the common site layout.
@@ -153,7 +150,7 @@ The location is placed first on the robot path.
 The freeze creates two statements that are simultaneously true.
 Remembering this point is important.
 - The easyconfig exists upstream, merged, on the development branch.  
-- The site cannot build it, and its EasyBuild has never heard of it.  
+- The site's EasyBuild lacks the file and fails to resolve it.  
 Both statements are true.
 The remedy is not to dispute the first statement.
 Instead, place a copy where the robot looks, or direct the robot to the commit that added it.
@@ -184,24 +181,21 @@ avail_modules = modtool.available()
 The robot queries the module system for installed modules.
 The plan depends on =MODULEPATH= as much as on the robot path.
 These are two distinct lists configured in separate ways.
-A dependency that is already installed is considered satisfied.
-It does not appear in the order.
+A dependency that is already installed counts as satisfied and drops out of the build order.
 Two results follow.
 Both are useful.
 A build plan is not portable.
 Executing the same command on a machine with a different set of installed modules yields a different, yet equally correct, plan.
-=--dry-run= on a well‑stocked cluster is short for a reason.
-It does not report that the package has few dependencies.
-It reports that most dependencies are already present.
+=--dry-run= on a well-stocked cluster is short for a clear reason: most dependencies are already present on disk, even for a package with a deep tree.
 EasyBuild 5 dropped the implication that =-D= includes =--robot=.
-=eb pkg.eb -D= dry‑runs only the named file.
+=eb pkg.eb -D= dry-runs only the named file.
 The resolved plan is =eb pkg.eb -Dr=.
 [[file:37-wrapping-and-modulerc.org][A wrapper is the range EasyBuild will not write]] is the page for that change.
-=-D= / =--dry-run-short= prints the plan. From EasyBuild 5 it does not retain missing dependencies; that was an EasyBuild 4 default.
+=-D= / =--dry-run-short= prints the plan. From EasyBuild 5 it drops missing dependencies by default; retaining them was an EasyBuild 4 default.
 It marks each one =[x]= or =[ ]= once =-r= is also on the command line.
 No =eb --retain-all-deps= exists; that name is an internal argument used by =-D=, =--dep-graph= and =--check-conflicts=.
 =-M= / =--missing-modules= prints only the absent set.
-** What is being rebuilt does not satisfy anything
+** What is being rebuilt satisfies nothing
 Loop details are easy to miss.
 A loop detail can save an afternoon.
 #+begin_example
@@ -210,17 +204,16 @@ avail_modules = [m for m in avail_modules if m not in being_installed]
 #+end_example
 Anything in this run's own list is *removed* from the available set, even when installed.
 Requesting a rebuild of a library and a dependent library rebuilds both, in that order.
-The old library does not satisfy the dependent.
+The old library is excluded from satisfying the dependent.
 A matching escape hatch exists.
 A dependency marked as an external module has no easyconfig.
-The robot does not search for one.
+The robot skips searching for an easyconfig.
 The module must still be available.
 If the module is not available, the resolve loop ends with =Missing modules for dependencies marked as external modules=.
-A site informs the robot about a module EasyBuild did not build.
-The site does not pretend the module exists.
+A site informs the robot about an externally installed module while still requiring that module to exist.
 ** The order is not unique
 Any topological ordering of the discovered graph is valid.
-EasyBuild does not promise a particular ordering.
+EasyBuild makes no guarantee of a particular ordering.
 The list generated by =--dry-run= is an answer rather than the definitive answer.
 Diffing two such lists across versions shows churn lacking meaning.
 A toolchain is a sibling of a hierarchy.
@@ -230,11 +223,9 @@ The hierarchy from [[file:02-a-toolchain-is-a-hierarchy.org][A toolchain is a hi
 A candidate is valid only when its toolchain belongs to the package's hierarchy.
 The filter represents the intersection of the two pages.
 The filter generates the most frustrating class of robot failure.
-The module is installed.
-=module avail= lists the module.
-The robot reports it cannot find the module.
-The robot does not lie.
-The robot reports that nothing *in the package's hierarchy* provides that dependency.
+The module is installed, and =module avail= lists it.
+Yet the robot reports the dependency missing.
+That error is accurate: nothing *in the package's hierarchy* provides that dependency.
 A module built with a toolchain outside that hierarchy is invisible rather than rejected.
 #+ATTR_EB: :id EB-Robot-2 :title The same command, two different plans
 #+begin_exercise
@@ -247,8 +238,8 @@ On the cluster it lists three things to build. On your laptop it lists
 ninety.
 
 1. What differs, given that the robot path is the same?
-2. The cluster lists three. The laptop lists ninety. What on the
- cluster, not a flag, makes the difference?
+2. The cluster lists three. The laptop lists ninety. Which property of
+ the cluster itself makes the difference?
 
 #+begin_solution
 =MODULEPATH=. The robot asks the module system what is installed, through
@@ -257,11 +248,11 @@ The cluster has eighty-seven of those dependencies installed and your
 laptop has none.
 
 So a build plan is a property of the machine as much as of the
-easyconfig, and it does not travel between them. The robot path decides
+easyconfig, and stays tied to that host. The robot path decides
 what can be *found*; =MODULEPATH= decides what counts as already *built*.
 
-=-D= prints the plan and marks each item. From EasyBuild 5 it does not
-retain missing dependencies. No
+=-D= prints the plan and marks each item. From EasyBuild 5 it omits
+missing dependencies by default. No
 =eb --retain-all-deps=. Use =-Dr= when the question is the full
 closure, and =-M= when the question is what is absent on this
 machine.
@@ -269,16 +260,15 @@ machine.
 #+end_exercise
 
 * Ask before the build
-The robot announces its decision.
-The robot does not perform it.
+The robot announces its decision without executing the build.
 #+begin_example
 eb GROMACS-2025.2-foss-2025a.eb -r -D
 #+end_example
 Option =-D= is =--dry-run-short= (short paths).
 =--dry-run= prints full paths.
 The resolved list includes a marker beside each entry showing installed status or build requirement.
-Read the list before each non‑trivial build for a specific reason.
-The typed command hides the difference between installing two items and installing ninety items.
+Read the list before each non-trivial build for a specific reason.
+The typed command looks identical whether EasyBuild installs two items or ninety items.
 That difference resembles the gap between a coffee and an afternoon.
 It provides the quickest detection of a dependency resolving to an unexpected version.
 This occurs most often when a site overlay shadows an upstream easyconfig with the same name.
@@ -303,13 +293,13 @@ Two results deserve attention.
 A plan lacks portability.
 Items present in the current run's list cease to count as available.
 Both a library and its dependents are rebuilt.
-Consult =-Dr= prior to any non‑trivial build. EasyBuild 5 =-D= is not the robot.
+Consult =-Dr= prior to any non-trivial build, since EasyBuild 5 separates =-D= from the robot.
 This option uniquely differentiates one installation from ninety.
 The following page covers =versionsuffix=.
 =versionsuffix= appears as a constraint and as a label.
 
 #+begin_keypoints
 - A filename is a query against the robot path.
-- EasyBuild 5: =-D= does not imply =-r=. The plan is =-Dr=.
-- =resolve_dependencies= discovers the graph while it walks; it does not sort a finished graph.
+- EasyBuild 5: =-D= runs without =-r= by default. Request the full plan with =-Dr=.
+- =resolve_dependencies= discovers the graph while it walks rather than sorting a finished graph.
 #+end_keypoints

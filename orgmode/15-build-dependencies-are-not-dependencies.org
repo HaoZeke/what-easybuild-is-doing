@@ -54,8 +54,8 @@ per-dependency toolchain, used when that one item is not on the
 parent's toolchain. The four-tuple form is the one in
 [[https://docs.easybuild.io/writing-easyconfig-files/#dependency_specs][the official dependency specs]].
 =hiddendependencies= is a third list: the robot still walks it.
-The generated module loads those modules as hidden: they do not
-appear in =module avail=, and they still load.
+The generated module loads those modules as hidden: they remain absent from
+=module avail= while still loading.
 During =prepare=, both lists are loaded into the build environment.
 Reading the easyconfig shows the lists interchangeable.
 The walk below treats both lists as robot items to locate.
@@ -76,8 +76,7 @@ dependencies = [
  ('FFTW', '3.3.10'),
 ]
 #+end_src
-They are not.
-The modulefile shows where the difference appears.
+The two lists are distinct at module generation, as the modulefile below shows.
 * The module is the difference
 #+begin_src ebtranscript :source "SURF Snellius, generated modulefile, 2026-09-10, EasyBuild 5.3.1" :caption "Seven dependencies went in; four came out"
 $ sed -n '/^depends_on/p' \
@@ -103,7 +102,7 @@ Neither error message names the list.
 The sanity check may pass.
 The module lacks a =depends_on=.
 A user loads it.
-The binary cannot locate a shared library.
+The binary fails to locate a shared library.
 The binary locates a different version that was already loaded.
 The failure occurs at runtime for another user.
 The failure resembles [[file:06-what-installed-means.org][What "installed" means]]'s third check if that check is executed.
@@ -112,7 +111,7 @@ This mistake never announces itself.
 It incurs costs in two ways.
 Every user of the module now loads CMake regardless of need.
 That can result in a user having a CMake older than the one they installed themselves.
-The user does not know its source.
+The user has no clue where it came from.
 It also constrains the module.
 Anything that conflicts with that CMake now conflicts with the package without reason.
 Neither issue is caught by a build.
@@ -123,22 +122,21 @@ Four cases where the answer is not obvious.
 A package that merely uses Python to generate a header at build time puts it in =builddependencies=.
 The same package name appears in a different list depending on what survives into the install.
 *A header-only library* is illustrated by Boost.
-Nothing links against a header‑only library.
-A strict reading classifies it as build‑time.
+No binary links against pure headers.
+A strict reading classifies it as build-time.
 It is in =dependencies= here.
-Parts of Boost are not header‑only.
+Parts of Boost are not header-only.
 Being wrong in this direction adds a needless module load.
 Being wrong in the other direction causes a runtime failure.
 *A code generator whose output is compiled in*.
-The classification is build‑time always.
-The generated code resides in the binary.
-The generator does not reside in the binary.
-When the list cannot be decided the tie‑break uses =ldd= on the installed binaries and =grep= through the installed scripts.
+The classification is build-time always.
+The generated code resides in the binary while the generator stays outside it.
+When the right list is unclear, break the tie by running =ldd= on the installed binaries and =grep= through the installed scripts.
 If nothing in the install mentions it, it is a build dependency.
-*The assembler* is the case that hides best.
+*The assembler* is the subtlest case.
 =binutils= provides =as= and =ld=.
 The compiler writes assembly, and =as= turns it into object code.
-A newer GCC emits directives that an older =as= does not know.
+A newer GCC emits directives unfamiliar to an older =as=.
 So a =GCCcore= easyconfig that compiles anything lists =binutils= in =builddependencies=, at the version its GCCcore was built with.
 Leaving it out still builds on any host whose own =as= is new enough.
 [[https://github.com/easybuilders/easybuild-easyconfigs/pull/26973][easyconfigs PR 26973]] shows the failure.
@@ -195,9 +193,9 @@ or an =import= of anything, means the install needs Python at run time.
 If the only Python in the whole install was a build-time generator whose
 output is a compiled-in table, it would be a build dependency.
 
-Both checks look at the install rather than the easyconfig, which is the
-point: the lists are a claim about the finished thing, and the finished
-thing can be asked.
+Both checks are run against the installed scripts and binaries rather than the
+easyconfig: the two dependency lists make a runtime claim about the
+finished install, and the install answers directly.
 #+end_solution
 #+end_exercise
 
@@ -205,5 +203,5 @@ thing can be asked.
 - =builddependencies= are not in the module. =dependencies= are.
 - Python can appear in both lists. The runtime one wins after the build is gone.
 - Confirm the claim by reading the install rather than the easyconfig.
-- A =GCCcore= easyconfig that compiles code lists =binutils= in =builddependencies=; a host with a new enough =as= hides the omission.
+- A =GCCcore= easyconfig that compiles code lists =binutils= in =builddependencies=; a host with a new enough =as= masks the omission.
 #+end_keypoints

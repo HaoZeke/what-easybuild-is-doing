@@ -27,8 +27,7 @@ Nothing to install.
 Nothing to put back.
 *Who this is for.* You can read code.
 You have met an easyconfig, or you are about to.
-You do not need EasyBuild, a cluster, an account, or Python.
-You will not need them here.
+EasyBuild, a cluster, an account, and Python stay out of this tutorial.
 #+begin_questions
 - Why does =SYSTEM= have no quotes?
 - What does =%(version)s= become, and when?
@@ -44,10 +43,10 @@ You will not need them here.
 
 * Before you start
 Each sample on this page is a listing. In a browser with JavaScript it is
-also editable on the page. A print or EPUB copy is the listing only.
+also editable on the page. A print or Electronic Publication (EPUB) copy is the listing only.
 * Step 1: what the file says, and what it means
 A real easyconfig is provided.
-The easyconfig installs a browser‑based VS Code on a supercomputer.
+The easyconfig installs a browser-based VS Code on a supercomputer.
 The easyconfig should be read first.
 The answer underneath it should be read next.
 #+begin_src easyconfig :widget parse :hydrate load
@@ -85,8 +84,7 @@ The formatted source name follows. The software name does not.
 * Step 3: break it on purpose
 Delete the =version= line.
 *Expected output.* The model names the missing field and stops.
-It does not guess.
-It does not carry on with a blank.
+It refuses to guess or carry on with a blank.
 Now put =version= back and delete the =sources= line instead.
 *Expected output.* The model comes back without =sources=, and no complaint.
 A missing =version= stops everything.
@@ -101,8 +99,7 @@ The page's reader handles only single-line assignments.
 The list shows omitted items rather than fabricated ones.
 A multi-line construct needs the actual parser.
 The parser runs in Python.
-The complete engine is a full program.
-The engine is not the short snippet displayed here.
+The complete engine is a full program rather than the short snippet displayed here.
 * Step 4: which easyblock will EasyBuild look for
 An easyconfig without an =easyblock= relies on a software-specific one existing.
 EasyBuild derives the name by converting the software's name one character at a time.
@@ -124,7 +121,7 @@ Two things follow.
 Given a name, you know which file EasyBuild will try to import.
 And given a class name in a traceback, you can read it backwards to the software.
 * Step 5: what a toolchain lets you see
-=foss-2025a= is a toolchain: GCC, OpenMPI, OpenBLAS, FFTW, ScaLAPACK.
+=foss-2025a= is a toolchain: GCC, OpenMPI, OpenBLAS, Fastest Fourier Transform in the West (FFTW), ScaLAPACK.
 A dependency is a candidate only when it was built with one of those
 members, or with =system=.
 Determine the contents of a hierarchy.
@@ -135,11 +132,13 @@ toolchain = {'name': 'foss', 'version': '2025a'}
 Start at =system=. The last name is =foss-2025a=.
 A package on =foss-2025a= may depend on any component built with any
 member of that list.
-A package on =GCCcore= cannot depend on a =foss= build: =foss= is
-above =GCCcore=, so a =foss= module is not a candidate from there.
-The robot then reports that it cannot locate something visible on disk.
+A package on =GCCcore= depends only on =GCCcore= or =system= builds:
+=foss= sits above =GCCcore=, placing every =foss= module outside the
+candidate set.
+The robot then reports a missing dependency even when that module sits
+visible on disk.
 Change =2025a= to =2024a=, then to =1999z=.
-Ask for a chain the page does not know. An unknown chain is refused.
+Request an unknown chain and the page refuses it.
 A hierarchy reflects what is installed rather than the string.
 #+begin_keypoints
 - The file is Python. EasyBuild evaluates it in a prepared namespace.

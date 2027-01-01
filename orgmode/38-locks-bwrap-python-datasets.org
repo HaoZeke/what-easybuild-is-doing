@@ -50,8 +50,7 @@
 - [[file:14-the-isolation-policy.org][The isolation policy]]: the
  build's environment. =--bwrap= is a later isolation.
 #+end_prerequisites
-Four EasyBuild 5 surfaces extend the machinery of chapters 13 to 19.
-They are not part of eb-stack.
+Four EasyBuild 5 surfaces extend the machinery of chapters 13 to 19 outside eb-stack.
 They explain a campaign finding of class =install= or =runtime=,
 and can name the framework rather than the recipe.
 * Install locks are not solver locks
@@ -64,27 +63,27 @@ Documentation says the lock directory should be on a shared filesystem.
 A site should not leave =--ignore-locks= on.
 That lock is a mutex.
 It names no versions.
-It solves no SAT instance. eb-stack ports a recipe and bumps one's =locks/default.lock.json= as a Resolvo assignment.
+It solves no Boolean satisfiability instance. eb-stack ports a recipe and bumps one's =locks/default.lock.json= as a Resolvo assignment.
 Mixing the words in a status report escalates a "lock wait" as a solver bug.
 =--wait-on-lock-*= controls whether a second process waits or errors.
 The filetools API is =create_lock=, =check_lock=, =remove_lock=.
-A stale lock after a killed =eb= is an operator problem on the shared filesystem, not a recipe problem.
+A stale lock after a killed =eb= belongs to the operator on the shared filesystem rather than the recipe.
 * --bwrap installs to a temporary namespace
-=--bwrap= (EasyBuild 5.3, improved in 5.4.0 for read‑only filesystems and =--subdir-{modules,software}=) builds and installs within a bubblewrap namespace.
+=--bwrap= (EasyBuild 5.3, improved in 5.4.0 for read-only filesystems and =--subdir-{modules,software}=) builds and installs within a bubblewrap namespace.
 =--bwrap= then transfers the result to the final prefix.
 =--bwrap-installpath= is the temporary location.
 The goal is a prefix that other users must not see while it is partially written.
-The goal includes a CernVM-FS or similar read‑only view that cannot be written in place.
-The overlayfs work in 5.4.0 enables EESSI‑style writable‑over‑read‑only installations to use that overlay.
-RPATH wrappers still fail when =/tmp= is mounted with =noexec=
+The goal includes a CernVM-FS or similar read-only view where in-place writes are impossible.
+In 5.4.0, overlayfs support is available for EESSI-style writable-over-read-only installations.
+The =RPATH= wrappers still fail when =/tmp= is mounted with =noexec=
 ([[https://github.com/easybuilders/easybuild-framework/issues/4910][#4910]]).
 That is independent of =--bwrap=. The wrapper scripts need an
 executable temporary directory. =--tmpdir= on an =exec= filesystem
-is the fix, not a bwrap flag.
+resolves it instead of a bwrap flag.
 The isolation policy defines the build's environment.
-=--bwrap= is the namespace isolation EasyBuild 5 ships. It needs
-user namespaces and a =bwrap= binary; without those the flag fails
-before any recipe runs.
+EasyBuild 5 provides =--bwrap= for namespace isolation; it needs
+user namespaces and a =bwrap= binary, failing before any recipe runs
+when either is missing.
 * EBPYTHONPREFIXES and entry points
 EasyBuild allows a Python installation to see packages in another prefix via =EBPYTHONPREFIXES=.
 A user or site prefix on top of EESSI can contribute =.so= and =.py= files without rebuilding CPython.
@@ -97,7 +96,7 @@ A campaign that never runs the console script will not encounter a missing entry
 A log must name the command the user will type.
 * Dataset is a module whose payload is data
 Datasets are added as modules in EasyBuild 5.1.0.
-The origin is Sam Moors' EUM'24 talk.
+The origin is Sam Moors' EasyBuild User Meeting (EUM) 2024 talk.
 The easyconfig uses =data_sources= instead of, or in addition to, =sources=.
 #+begin_example
 easyblock = 'Dataset'
@@ -117,7 +116,7 @@ The default value of =extract_sources= is true.
 The =cleanup_data_sources= deletes fetched archives after install.
 From 5.4.0, Dataset can store extracted files in a SHA256
 content-addressed object store and reuse a readable existing object.
-Reuse is =is_readable()= on that hash path. It does not re-hash the
+Reuse checks =is_readable()= on that hash path without re-hashing the
 stored object. A writable sibling under the object-storage root is
 trusted as if EasyBuild wrote it.
 The =object_storage_ignore_dirs= lists directories to keep out of that
@@ -131,9 +130,9 @@ module load RFdiffusion-models/1.1.0
 #+end_example
 When =installpath-data= is unset, =installpath= combined with =subdir-data= (default =data=) is used.
 The module may appear in a software easyconfig's =dependencies= list.
-A GROMACS that requires a weight file depends on the dataset module in the same way it depends on FFTW.
+A GROMACS that requires a weight file depends on the dataset module in the same way it depends on Fastest Fourier Transform in the West (FFTW).
 The robot resolves the dependency.
-The payload consists of bytes, not a binary.
+The payload consists of raw data bytes rather than an executable binary.
 #+ATTR_EB: :id EB-Five-1 :title Which lock, which prefix
 #+begin_exercise
 Four incidents. Name the EasyBuild 5 surface, and the first check.
@@ -141,7 +140,7 @@ Four incidents. Name the EasyBuild 5 surface, and the first check.
 1. Two =eb= processes on a shared prefix, same easyconfig, one
  dies with a lock error, the other is still in =install_step=.
 2. =--bwrap= on a node where =/tmp= is =noexec=; the log talks
- about RPATH wrappers.
+ about =RPATH= wrappers.
 3. A user prefix installed with =EESSI-extend=; =import numpy=
  works from the EESSI CPython; the =f2py= console script is
  not on =PATH=.
@@ -150,21 +149,21 @@ Four incidents. Name the EasyBuild 5 surface, and the first check.
 
 #+begin_solution
 1. Install locks. Check =--locks-dir= (default =.locks= under
- the software prefix) and whether the surviving process still has
- the mutex. Not a Resolvo lock. Do not pass =--ignore-locks=
- to "fix" it.
+ the software prefix) and whether the surviving process still owns
+ the mutex. It is an install mutex rather than a Resolvo lock; avoid
+ passing =--ignore-locks= as a workaround.
 
 2. =--bwrap= plus #4910. Check the =/tmp= mount options. The
  wrapper binaries need =exec=.
 
-3. Entry points / =EBPYTHONPREFIXES=. =import= finding the
- package does not put a console script on =PATH=. Verify the
+3. Entry points / =EBPYTHONPREFIXES=. An =import= check finds the
+ package while leaving console scripts off =PATH=. Verify the
  command the user types, in addition to the import.
 
 4. A =Dataset= easyconfig was not used, or
  =EASYBUILD_INSTALLPATH_DATA= was unset and the default
  =subdir-data= was not what the site expected. Weights are
- data. They get a data prefix and a module, not a software
+ data. They receive a data prefix and a module instead of a software
  prefix.
 #+end_solution
 #+end_exercise
@@ -182,18 +181,16 @@ EasyBuild docs, last update 2026-08-09:
  easyblock (=object_storage_ignore_dirs=, no compile)
 - EasyBuild 5.4.0 notes: =--bwrap= on overlayfs / read-only
  filesystems ([[https://github.com/easybuilders/easybuild-framework/issues/5173][#5173]])
-- EasyBuild [[https://github.com/easybuilders/easybuild-framework/issues/4910][#4910]]: RPATH wrappers and =noexec= =/tmp=
+- EasyBuild [[https://github.com/easybuilders/easybuild-framework/issues/4910][#4910]]: =RPATH= wrappers and =noexec= =/tmp=
 #+end_detail
 
 #+begin_keypoints
 - An install lock is a mutex on a shared prefix. A Resolvo lock
- is an assignment of versions. They share a word and nothing
- else.
+ is an assignment of versions. They share only the word.
 - =--bwrap= installs in a namespace and then moves. =/tmp=
- =noexec= breaks the RPATH wrappers.
+ =noexec= breaks the =RPATH= wrappers.
 - =EBPYTHONPREFIXES= makes a second Python prefix visible.
- Entry points are a 5.3 addition; an import test does not cover
- them.
+ Entry points are a 5.3 addition that an import test leaves unchecked.
 - A =Dataset= module is data. =EASYBUILD_INSTALLPATH_DATA= keeps
  it off the software prefix. Software depends on it like any
  other module.

@@ -52,12 +52,11 @@ A *run-only* test executes an already existing binary.
 That is =rfm.RunOnlyRegressionTest=.
 The compile stage is omitted.
 =valid_prog_environs = ['default']= is the typical value.
-The environment is not the object under test.
-The object under test is a module specified in =self.modules=.
+A run-only test targets the module specified in =self.modules= rather than the compiler environment.
 EESSI's suite consists almost entirely of the second kind.
-The software is pre‑built by EasyBuild.
+The software is pre-built by EasyBuild.
 The assessment concerns whether the module can run a known workload on this node.
-CSCS's suite includes both system‑health tests that compile STREAM and OSU and application tests that load a module.
+The Swiss National Supercomputing Centre (CSCS) suite includes both system-health tests that compile STREAM and Ohio State University (OSU) microbenchmarks alongside application tests that load a module.
 A third class, =CompileOnlyRegressionTest=, omits the run stage.
 It is the tool for "does this compiler build that file", not for an installed stack.
 * Sources next to the test
@@ -106,7 +105,7 @@ Those appear as later tests in Software maps to tests.
 They are mapped to the same software.
 The module name is a pin, as described in [[file:03-a-pin-is-for-one-generation.org][A pin is for one generation]].
 =GROMACS/2024.4-foss-2023b= is one installation.
-A test that hard‑codes this name will not encounter =GROMACS/2024.4-foss-2024a=.
+A test that hard-codes this name will not encounter =GROMACS/2024.4-foss-2024a=.
 Parameters multiply the suite's =parameter=.
 A portable test leaves the machine in the config's =find_modules=.
 These illustrate how a suite avoids defining a separate class for each module.
@@ -117,9 +116,9 @@ stream.x
 #+end_example
 Adding a module and a launcher expands the script by those two facts.
 ReFrame obtains those facts from the configuration and from =self.modules=.
-The test author does not write Slurm directives.
+The test author omits Slurm directives.
 The productivity claim of [[cite:karakasisEnablingContinuousTesting2020][Karakasis et al. 2020]] states that the job script is generated.
-The test class does not mention =#SBATCH=.
+The test class stays free of =#SBATCH= lines.
 A compile test's build script is generated in the same manner.
 Generation uses the build system and the current environment.
 The How To for Make and CMake is documented in the official docs.
@@ -169,6 +168,5 @@ pattern this page uses.
  is the thing under test, and =valid_prog_environs = ['default']=.
 - Sources live in =src/= next to the test file and are copied into
  the stage directory.
-- The job script is generated. The test class does not write
- =#SBATCH=.
+- The job script is generated automatically, keeping =#SBATCH= lines out of the test class.
 #+end_keypoints

@@ -23,7 +23,7 @@
 #+end_export
 
 #+begin_questions
-- What is an easystack file, if it is not a second recipe format?
+- What is an easystack file, given that it is a YAML list rather than a second recipe format?
 - Which YAML key is stable in EasyBuild 5, and which top-level key is not
  implemented yet?
 - How does EESSI decide which EasyBuild version to load for a given file?
@@ -40,7 +40,7 @@
 
 #+begin_prerequisites
 - [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]]: an easystack names
- easyconfigs; it does not replace them.
+ easyconfigs; it stays a list rather than replacing them.
 - [[file:04-the-robot.org][The robot]]: =--robot= is what the bot adds
  around a new-install easystack.
 - [[file:11-eessi-somebody-elses-stack.org][EESSI, somebody else's stack]]: the six-step
@@ -51,7 +51,7 @@ A site and EESSI require a list of packages for one toolchain generation, one Ea
 The list is an *easystack file*: YAML read by EasyBuild with =--easystack=.
 EasyBuild 5 marks the format as stable.
 The format no longer needs =--experimental=.
-The file does not introduce a second recipe language.
+The file is a YAML list rather than a second recipe language.
 Each item is a filename that the robot already resolves.
 Extra keys under =options:= become extra =eb= flags for that item.
 * A list of filenames, plus flags without dashes
@@ -78,7 +78,7 @@ eb GROMACS-2025.4-foss-2025b.eb --installpath /my/custom/installpath --parallel 
 #+end_example
 Missing any of the three rules can be costly after a bot job fails.
 A list marker must be present.
-YAML lacking the leading list dash does not constitute an easystack.
+YAML lacking the leading list dash fails to parse as an easystack.
 Dashes that form a command-line flag are *omitted* in the file.
 ~from-pr: 15924~ corresponds to ~--from-pr 15924~.
 Short options such as =D: True= are permitted but discouraged.
@@ -93,19 +93,18 @@ The automatic conversion matches the option's requirement.
 EasyBuild places command-line flags *before* per-item options from the file.
 EasyBuild respects the argument that was put last.
 A file that sets =debug: True= on one item still enables debug for that item even if the command line said =--disable-debug=.
-The opposite does not hold.
+The opposite fails to hold.
 A flag that exists only on the command line applies to every item.
 A top-level =options:= block intended to apply to the whole file is documented as "to be developed" (EasyBuild issues #4105, #4106, #4104, #3512).
 The documented features include global options, an intended EasyBuild version, dropping =--easystack= in favour of auto-detection, and labels such as =gpu=.
 None of those features are present in 5.4.0.
-A file that puts =robot: True= at the top level does not achieve the intended effect.
-EESSI does not wait for that work.
+A file that puts =robot: True= at the top level has no effect, and EESSI moved ahead without waiting for that work.
 The bot adds =--robot= (or =--rebuild=) on the command line once around the whole file.
 That is the next section.
 * EESSI puts the EasyBuild version in the filename
 The [[https://github.com/EESSI/software-layer][EESSI/software-layer]] repository was split on 2025-06-11.
 The build scripts reside in [[https://github.com/EESSI/software-layer-scripts][EESSI/software-layer-scripts]].
-Remaining content in =software-layer= consists mainly of easystack files and a 33-line [[https://github.com/EESSI/software-layer/blob/main/bot/build.sh][software-layer/bot/build.sh]] that pins a software-layer-scripts commit.
+The remaining content in =software-layer= is easystack files plus a 33-line [[https://github.com/EESSI/software-layer/blob/main/bot/build.sh][software-layer/bot/build.sh]] that pins a software-layer-scripts commit.
 Installations for a specific EESSI version are no longer tracked by a git branch.
 Tracking now uses the directory:
 #+begin_example
@@ -130,9 +129,9 @@ Filename order determines the processing order.
 The pull request targets =main=.
 The previous version branches (=2023.06-software.eessi.io= and others) have been removed.
 * from-commit is how an easyconfig not on the robot path gets built
-The 4 May 2026 webinar presented by Lara Peeters and Kenneth Hoste covers the two cases that actually occur.
+The 4 May 2026 webinar presented by Lara Peeters and Kenneth Hoste covers the two cases that actually occur.
 When the easyconfig is already present in the EasyBuild release that the easystack filename names, the entry is a bare filename.
-Their scikit-bio 0.7.1 example is referenced.
+Their scikit-bio 0.7.1 example is referenced.
 #+begin_example
  - scikit-bio-0.7.1.post1-foss-2025a.eb
 #+end_example
@@ -164,8 +163,8 @@ The live =eessi-2026.06-eb-5.4.0-2026.1.yml= opens with OpenMPI and =foss-2026.1
 A colleague has a working local install of [[https://github.com/easybuilders/easybuild-easyconfigs/blob/develop/easybuild/easyconfigs/o/Octave/Octave-11.1.0-foss-2025b.eb][Octave-11.1.0-foss-2025b.eb]]
 on EESSI 2025.06, built with EasyBuild 5.3.0. The easyconfig is
 already in that EasyBuild release. A second package,
-[[https://github.com/easybuilders/easybuild-easyconfigs/blob/develop/easybuild/easyconfigs/s/scikit-bio/scikit-bio-0.7.2-foss-2025b.eb][scikit-bio-0.7.2-foss-2025b.eb]], landed on develop after
-[[https://github.com/easybuilders/easybuild-easyconfigs/pull/25908][pull request 25908]] (merged 2026-05-14), commit
+[[https://github.com/easybuilders/easybuild-easyconfigs/blob/develop/easybuild/easyconfigs/s/scikit-bio/scikit-bio-0.7.2-foss-2025b.eb][scikit-bio-0.7.2-foss-2025b.eb]], was merged onto develop in
+[[https://github.com/easybuilders/easybuild-easyconfigs/pull/25908][pull request 25908]] (2026-05-14), commit
 =d04690454404aee9d12fc57858c79382adf64d8b=.
 
 1. Which easystack file receives each line?
@@ -196,7 +195,7 @@ every supported CPU target. The easyconfig is already on develop.
 #+end_exercise
 
 * Rebuilds are a different directory, and a different flag
-By default, EESSI does not rebuild.
+By default, EESSI skips rebuilds.
 A rebuild modifies the bytes behind a module name that users are already loading.
 If a rebuild is unavoidable, the entry does *not* go in the ordinary easystack.
 It is placed in =rebuilds/=, with a date in the name:
@@ -204,7 +203,7 @@ It is placed in =rebuilds/=, with a date in the name:
 easystacks/software.eessi.io/<ver>/rebuilds/YYYYMMDD-eb-<eb_version>-<name>-<short-reason>.yml
 #+end_example
 A live example from 2025.06.
-21 June 2026, rebuilding Rust to pick up an RPATH fix that landed in EasyBuild 5.3.1:
+21 June 2026, rebuilding Rust to pick up an =RPATH= fix that landed in EasyBuild 5.3.1:
 #+begin_example
 # rebuild Rust/1.91.1-GCCcore-14.3.0, to fix RPATH linking
 # see https://github.com/easybuilders/easybuild-easyconfigs/issues/26232
@@ -212,8 +211,7 @@ A live example from 2025.06.
 easyconfigs:
  - Rust-1.91.1-GCCcore-14.3.0.eb
 #+end_example
-The [[https://github.com/EESSI/software-layer-scripts/blob/main/EESSI-install-software.sh][EESSI-install-software.sh]] script splits changed YAML files of the pull request into two lists.
-The [[https://github.com/EESSI/software-layer-scripts/blob/main/EESSI-install-software.sh][EESSI-install-software.sh]] script iterates both lists and passes =--rebuild= only when the path contains =/rebuilds/=.
+The [[https://github.com/EESSI/software-layer-scripts/blob/main/EESSI-install-software.sh][EESSI-install-software.sh]] script splits changed YAML files of the pull request into two lists, iterating both and passing =--rebuild= only when the path contains =/rebuilds/=.
 #+begin_example
 if [[ ${easystack_file} == *"/rebuilds/"* ]]; then
  ${EB} --easystack ${easystack_file} --rebuild
@@ -222,7 +220,7 @@ else
 fi
 #+end_example
 The directory is the flag.
-Placing a rebuild in the ordinary easystack file does not cause =--rebuild= to be passed, and EasyBuild will not overwrite an existing installation.
+Placing a rebuild in the ordinary easystack file omits =--rebuild=, so EasyBuild refuses to overwrite an existing installation.
 Placing a new package in =rebuilds/= passes =--rebuild= and bypasses the robot.
 That is the incorrect command for a package that has not yet been added.
 The comments at the top of a rebuild file are the bill of materials.
@@ -232,7 +230,7 @@ The CUDA 12.1.1 rebuild from May 2024 is the documented template, including =acc
 The bot ignores tickets and commit messages when deciding what to build.
 [[https://github.com/EESSI/software-layer-scripts/blob/main/EESSI-install-software.sh][EESSI-install-software.sh]] scans the pull request =.diff= for new or modified YAML files in [[https://github.com/EESSI/software-layer/tree/main/easystacks][easystacks/]].
 The script excludes the CUDA helper easystacks in =scripts/gpu_support/=.
-Only files whose paths match the repository and the EESSI version for which the job builds are retained.
+Only matching files are kept: each path must match both the repository and the EESSI version for which the job builds.
 #+begin_example
 changed_easystacks=$(cat ${pr_diff} | grep '^+++' | cut -f2 -d' ' \
  | sed 's@^[a-z]/@@g' | grep 'easystacks/.*yml$' \
@@ -277,21 +275,20 @@ no =options:=. The job is building EESSI 2025.06 for
 #+begin_detail
 EasyBuild, docs last update 2026-08-09:
 
-- [[https://docs.easybuild.io/easystack-files/][Easystack files]]:
- the =easyconfigs:= key, per-item =options:=, quoting, last-wins,
+- [[https://docs.easybuild.io/easystack-files/][Easystack files]] is the upstream reference covering the =easyconfigs:= key, per-item =options:=, quoting, last-wins,
  and the four "to be developed" issues.
 
 EESSI talks, read 2026-09-11:
 
-- Lara Peeters and Kenneth Hoste, *Building software on top of
- EESSI + contributing to EESSI*, MultiXscale webinar, 2026-05-04
- ([[https://www.eessi.io/docs/training-events/2026/EESSI-webinars-spring-2026-building-contributing-2026-05-04.pdf][EESSI-webinars-spring-2026-building-contributing-2026-05-04.pdf]]):
- the six contributing steps, =from-commit= while the EasyBuild
- pull request is open, deployment waits on merge.
-- Caspar van Leeuwen, Bob Dröge and Pedro Santos Neves, *Using
- EESSI as a base for a central software stack*, MultiXscale
- webinar, 2026-06-01: a site repo uses the same easystack path
- shape, =easystacks/<site_cvmfs_repo>/<EESSI_VERSION>/=.
+- The 2026-05-04 EESSI webinar is by Lara Peeters and Kenneth Hoste (*Building
+ software on top of EESSI + contributing to EESSI*, MultiXscale webinar,
+ [[https://www.eessi.io/docs/training-events/2026/EESSI-webinars-spring-2026-building-contributing-2026-05-04.pdf][EESSI-webinars-spring-2026-building-contributing-2026-05-04.pdf]]):
+ it covers the six contributing steps, =from-commit= while the EasyBuild
+ pull request is open, and merge-gated deployment.
+- The 2026-06-01 EESSI webinar is by Caspar van Leeuwen, Bob Dröge and Pedro
+ Santos Neves (*Using EESSI as a base for a central software stack*,
+ MultiXscale webinar): a site repo uses the same easystack path shape,
+ =easystacks/<site_cvmfs_repo>/<EESSI_VERSION>/=.
 
 Code, [[https://github.com/EESSI/software-layer][EESSI/software-layer]] and [[https://github.com/EESSI/software-layer-scripts][EESSI/software-layer-scripts]],
 =main=, read 2026-09-11:

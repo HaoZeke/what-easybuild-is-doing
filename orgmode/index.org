@@ -65,8 +65,8 @@ The path, the papers, and the sample execution details are [[file:colophon.org][
 #+begin_export rst
 .. rst-class:: eb-upstream
 
-- `EasyBuild <https://easybuild.io/>`__ · `docs <https://docs.easybuild.io/>`__
-- `EESSI <https://www.eessi.io/>`__ · `docs <https://eessi.github.io/docs/>`__
+- `EasyBuild <https://easybuild.io/>`__ | `docs <https://docs.easybuild.io/>`__
+- `EESSI <https://www.eessi.io/>`__ | `docs <https://eessi.github.io/docs/>`__
 - `ReFrame <https://reframe-hpc.readthedocs.io/>`__
 #+end_export
 [fn:ebdocs] https://docs.easybuild.io/
