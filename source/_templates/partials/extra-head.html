@@ -1,3 +1,4 @@
+<meta name="color-scheme" content="light dark">
 {% if pagename in ("search", "genindex", "py-modindex") %}
   {% include "components/meta-opengraph.html" %}
 {% endif %}
@@ -22,3 +23,4 @@
 <!-- Antics analytics -->
 <script defer src="https://antics-api.turtletech.us/antics.js"></script>
 <script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
+<script defer src="{{ pathto('_static/js/webmcp.js', 1) }}"></script>
