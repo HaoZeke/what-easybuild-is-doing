@@ -33,7 +33,7 @@
  one cluster, and say where each line belongs instead.
 2. Read an EESSI mixin test and say what =device_type= and
  =compute_unit= cause the hooks to set.
-3. Skip a test when the node cannot run it, rather than
+3. Skip a test when the node lacks required resources, rather than
  hardcoding a size that node will never have.
 #+end_objectives
 
@@ -107,20 +107,20 @@ A site with a single mpi4py module yields one case.
 A site with four mpi4py modules yields four cases.
 =valid_systems= is no longer a hostname.
 The mixin requests the configuration features declared: CPU, GPU and a minimum memory.
-A partition that does not advertise those features skips the test.
+A partition lacking those advertised features skips the test.
 That skip is a result.
 It is the correct result.
-=required_mem_per_node= follows the same concept as a residual in [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, not a recipe]].
+=required_mem_per_node= follows the same concept as a residual in [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue rather than a recipe]].
 The test defines a requirement.
 The framework compares the requirement to the partition.
-A mismatch results in a skip rather than a job that OOM‑kills the node.
+A mismatch results in a skip rather than a job that OOM-kills the node.
 * The configuration is now the only machine file
 =processor.num_cpus= and =features= values are provided by the configuration file and read by these hooks.
-A site that omits them produces tests that cannot compute a task count.
+A site omitting them leaves tests unable to compute a task count.
 Those tests skip or fall back to a conservative option.
 A site that misrepresents the configuration causes tests to follow the same misrepresentation.
 The portable suite reflects the accuracy of that file.
-CSCS's webinar shows the same expansion: STREAM as a local binary, followed by the same class on any partition described by the configuration.
+The Swiss National Supercomputing Centre (CSCS) webinar shows the same expansion: STREAM as a local binary, followed by the same class on any partition described by the configuration.
 ExCALIBUR-tests applies this in item 3 of its outline, "Configuring ReFrame to run tests on HPC systems", before creating a second test.
 The order conveys the lesson.
 The machine is entered into the configuration first.
@@ -155,7 +155,7 @@ configuration.
 
 #+ATTR_EB: :id sources-45 :title Where this page comes from :kind sources
 #+begin_detail
-EESSI
+Suite sources for portable test checking across an installation tree: EESSI
 [[https://www.eessi.io/docs/test-suite/writing-portable-tests/][writing
 portable tests]], fetched 2026-09-11: the three-step
 tutorial, =EESSI_Mixin=, =find_modules=, =device_type=,

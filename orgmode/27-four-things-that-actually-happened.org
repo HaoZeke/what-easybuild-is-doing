@@ -26,7 +26,7 @@
 #+begin_objectives
 1. Recognise each of these four failure shapes when it happens.
 2. Say, for each, which check would have caught it and why it did not.
-3. Say what a login node can and cannot report about a cluster.
+3. Say what a login node reports about a cluster and where its evidence stops.
 #+end_objectives
 Each case in this book is real.
 Each case was presented one at a time.
@@ -48,7 +48,7 @@ It requires =libnvJitLink.so.13=.
 vasp_std: error while loading shared libraries: libnvJitLink.so.13:
 cannot open shared object file: No such file or directory
 #+end_src
-It was not a version-detection fault.
+Version detection worked as intended.
 The fix everyone reaches for first would have changed nothing.
 =EBNVHPCCUDAVER= read =12.9= in the generated modulefiles on all four architectures.
 The easyblock resolved the active CUDA version correctly and patched the installer's own =DESIREDCUDA= with it.
@@ -58,11 +58,10 @@ Reaching for a version-detection parameter would have set a value that was alrea
 It was one batch, with every install rebuilt.
 The four installs carry the times =16:14=, =16:18=, =16:25= and =17:59= on 2026-01-27.
 Same day, same easyconfig, same run.
-Two of them came out one way and two the other.
+Two of those four installs came out one way and two the other.
 
-The split is not the one a first guess would pick.
-AMD-ZEN2 and AMD-ZEN4 were correct.
-AMD-ZEN4-H100 and INTEL-AVX512 were not.
+The split across those four installs defied a first guess.
+AMD-ZEN2 and AMD-ZEN4 were correct, whereas AMD-ZEN4-H100 and INTEL-AVX512 failed.
 INTEL-AVX512 has no GPU in it.
 Any theory of the form "the GPU builds got the newer CUDA" is contradicted by the data.
 [[file:05-a-versionsuffix-is-part-of-the-name.org][A versionsuffix is part of the name]] gives the table rather than a summary.
@@ -77,22 +76,21 @@ The task took one day.
 $ readlink -f /sw/arch
 /sw/arch/AMD-ZEN2
 #+end_src
-Login nodes run AMD‑ZEN2, one of the two correct architectures.
+Login nodes run AMD-ZEN2, one of the two correct architectures.
 Every check from a login node reported a working module, while a check on a GPU node reported a broken module with the same name.
-The problem was declared fixed on that basis.
-It was not fixed.
+The problem was declared fixed on that basis, yet the GPU defect remained.
 ** The absolute path that still lied
 The second mistake, subtler and worth spelling out, follows.
-Pointing directly at the H100 tree with an absolute =/gpfs/.../AMD-ZEN4-H100/...= path does not rescue the test.
+Pointing directly at the H100 tree with an absolute =/gpfs/.../AMD-ZEN4-H100/...= path still fails to rescue the test.
 Modulepath entries still resolve against *the node underfoot*.
 =ldd= on the H100 binary, run from a login node, resolves cuSPARSE out of the ZEN2 tree and reports zero missing libraries.
-A correct‑looking =ldd= on the wrong node is not weak evidence.
+A correct-looking =ldd= on the wrong node is not weak evidence.
 It is evidence for a different question.
-The rule that came out of it: *anything about library resolution on a heterogeneous system has to be measured on the architecture it will run on.* A login node is not a stand‑in.
+The resulting rule is simple: *library resolution on a heterogeneous system must be measured on the target architecture.* A login node is not a stand-in.
 [[file:06-what-installed-means.org][What "installed" means]] states that as a caution.
 [[file:12-eb-stack-updater-and-generator.org][eb-stack ports a recipe and bumps one]]'s claim ladder turns it into a refusal.
 * The check that was switched off
-The VASP easyconfig built on the broken toolchain carried:
+The =VASP= easyconfig built on the broken toolchain carried:
 #+begin_example
 skipsteps = ['sanitycheck']
 #+end_example
@@ -100,20 +98,18 @@ The reasoning indicated that the sanity check reported a failure the package cou
 Each half of that was true.
 The check was reporting =libnvJitLink.so.13=.
 The defect was in the toolchain module.
-No change to the VASP easyconfig could have repaired it.
+No change to the =VASP= easyconfig could have repaired it.
 The conclusion was still wrong.
-The next two facts are easy to state.
-They were not obvious at the time.
+The next two facts are easy to state, though both looked subtle at the time.
 Switching the check off did not make the binary start.
 It moved the discovery from a build machine to a user.
 That is [[file:06-what-installed-means.org][What "installed" means]]'s whole argument.
 The check was carrying information: *the toolchain module is broken*.
 That requires escalation.
-A failing check on a package that cannot be fixed is a report about something else.
-Deleting the report does not make the something else go away.
+A failing check on a package outside your repair scope reports a defect elsewhere, and deleting the report leaves that defect intact.
 A misconception also existed in the approach.
 It is common enough to be named.
-On a GPU package the RPATH check looks like it fails on =libcuda.so.1=.
+On a GPU package the =RPATH= check looks like it fails on =libcuda.so.1=.
 That library lives with the driver and exists only on GPU nodes.
 EasyBuild exempts that library by default.
 EasyBuild also exempts =libcuda.so=, =libnvidia-ml.so= and =libnvidia-ml.so.1=.
@@ -129,7 +125,7 @@ The outcome matches the transcript in [[file:01-an-easyconfig-is-python.org][An 
 All expected checks had already succeeded.
 Two lessons emerged that were absent in earlier cases.
 A dry run fails to detect the issue.
-=eb -x= does not extract anything.
+=eb -x= skips source extraction.
 A =start_dir= that specifies a directory absent from the archive appears valid until the build extracts the archive.
 The verification run prior to pushing was unable to locate the fault.
 The claim that "the flags are identical" constituted an incorrect comparison.
@@ -139,9 +135,9 @@ The source block had changed.
 Comparing only unchanged parts can overlook a parameter whose meaning relies on a changed component.
 * What the four have in common
 Each item achieved a green status somewhere.
-The NVHPC module was correct on two architectures and in its own name.
+The =NVHPC= module was correct on two architectures and in its own name.
 The login-node check passed.
-The VASP build succeeded with the sanity check disabled.
+The =VASP= build succeeded with the sanity check disabled.
 The QMCPACK bump included a verified checksum.
 The useful question never asks "did it pass".
 The focus is *what did it pass, and where*.
@@ -158,7 +154,7 @@ job. You have not yet looked at anything.
 
 #+begin_solution
 The first case and the second, and they are different faults with the
-same shape. The first is a genuinely per-architecture install: the tree
+same shape. The first is a true per-architecture install: the tree
 under =/sw/arch= differs, and the module is broken on one architecture
 and fine on another. The second is a measurement error: the install may
 be uniformly broken and your check resolved against the wrong tree.
@@ -172,8 +168,8 @@ other result means anything.
 
 A clean check on the login node has taught you that the login node's
 architecture is fine. Given that the report came from a different
-architecture, that is not an answer to the question asked, and it is
-exactly the inference that cost a day the first time.
+architecture, that check leaves the user's question unanswered, and that
+exact inference cost a day the first time.
 #+end_solution
 #+end_exercise
 
@@ -182,8 +178,8 @@ exactly the inference that cost a day the first time.
  it pass" but what it passed and where.
 - A symlink such as =/sw/arch= resolves against the node underfoot,
  which makes an =ldd= on a login node evidence about the login node.
-- A failing check on a package that cannot be fixed is a report about something
- else; deleting the report does not fix the something else.
+- A failing check on a package outside your repair scope reports a defect
+ elsewhere; deleting the report leaves that underlying defect untouched.
 - A parameter whose meaning depends on the shape of the source has to be
  re-read whenever the source changes.
 #+end_keypoints

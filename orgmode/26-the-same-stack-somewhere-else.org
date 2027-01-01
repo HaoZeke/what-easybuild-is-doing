@@ -24,7 +24,7 @@
 #+end_export
 
 #+begin_objectives
-1. Get an optimised software stack onto a machine the operator does not administer,
+1. Get an optimised software stack onto a machine outside the operator's administration,
  by three different routes, and say which route fits which machine.
 2. Say how EESSI decides which build to give the host it runs on, and
  override that decision.
@@ -40,9 +40,9 @@
 [[file:25-cvmfs-and-the-stratum.org][Reading a stack off the wire: CernVM-FS]] dissected a repository.
 The page uses that repository on machines without a software stack of their own.
 The examples are a laptop, a continuous-integration runner, a cloud instance, and a cluster whose stack someone else manages.
-The tested claim originates from EESSI: "The host OS still provides a couple of things, like drivers for network and GPU, support for shared filesystems like GPFS and Lustre, a resource manager like Slurm, and so on."
+EESSI notes that the host OS still provides network and GPU drivers, shared filesystem clients such as General Parallel File System (GPFS) and Lustre, and a resource manager such as Slurm.
 Those host pieces stay on the host. CernVM-FS carries the three layers.
-* Three layers, and what each one does not do
+* Three layers and their boundaries
 EESSI has three layers.
 The division is the interesting part.
 
@@ -54,10 +54,7 @@ It knows nothing about software.
 
 *The compatibility layer* is Gentoo Prefix.
 It is a set of Gentoo packages installed into a non-standard prefix with Portage.
-It provides the libc.
-It provides the shell.
-It provides the coreutils.
-It provides the linker that everything above is built against.
+It supplies the libc, shell, coreutils, and linker that the software layer builds against.
 The host distribution stops mattering.
 
 The prefix path is =$EESSI_PREFIX/compat/$EESSI_OS_TYPE/$EESSI_CPU_FAMILY=.
@@ -85,7 +82,7 @@ A stack built against your distribution's libc would need your distribution.
 
 A stack built against a prefix that travels with it needs a kernel.
 It needs not much else.
-* Route one: mount it
+* Native mount with root
 
 #+begin_src ebtranscript :source "EESSI native-installation instructions, https://www.eessi.io/docs/getting_access/native_installation/, read 2026-09-10" :caption "The whole of a native install, on any machine you have root on"
 # install the CernVM-FS client and the EESSI configuration package
@@ -97,8 +94,7 @@ $ sudo cvmfs_config setup
 $ ls /cvmfs/software.eessi.io
 #+end_src
 Two configuration lines affect a single machine.
-The setting =CVMFS_CLIENT_PROFILE=single= is meant for "laptops or fewer than 5 machines".
-The setting =CVMFS_CLIENT_PROFILE=single= prevents the client from expecting a site proxy.
+=CVMFS_CLIENT_PROFILE=single= targets "laptops or fewer than 5 machines" and stops the client from expecting a site proxy.
 Setting =CVMFS_QUOTA_LIMIT=10000= raises the cache from the default 4000 megabytes.
 The stack is then one =module use= away.
 #+begin_example
@@ -109,12 +105,11 @@ module load EESSI/2025.06
 unset MODULEPATH
 source /cvmfs/software.eessi.io/versions/2025.06/init/lmod/bash
 #+end_example
-* Route two: no root
+* Unprivileged mount without root
 Two mechanisms exist for two different reasons.
 =cvmfsexec= mounts a repository *without* privileges, using user namespaces.
 CernVM-FS documents it as the supported way to do that.
-The route applies to a shared machine where the account is not an administrator.
-The account cannot become an administrator.
+The route applies to a shared machine where the account lacks administrator privileges.
 A container provides the alternative mechanism.
 EESSI publishes the script =eessi_container.sh=, which runs Apptainer or Singularity with the repository mounted inside.
 The route is also used by their own build bot, which is worth noticing.
@@ -123,7 +118,7 @@ The component that *builds* the stack runs in a container mounting the stack.
 Continuous integration presents a conflict between "install a software stack" and "the job is already over".
 EESSI provides a solution.
 The runner mounts, resolves required modules, and downloads only the files touched by those modules.
-On GitHub Actions the documented route is not a hand‑rolled mount.
+On GitHub Actions the documented route is not a hand-rolled mount.
 It is this published action:
 #+begin_example
 - uses: eessi/github-action-eessi@v3
@@ -131,7 +126,7 @@ It is this published action:
  eessi_stack_version: '2025.06'
 #+end_example
 The action relies on =cvmfs-contrib/github-action-cvmfs=.
-An operator‑owned runner may still select route one or route two, and the cache reflects that choice.
+An operator-owned runner may still select route one or route two, and the cache reflects that choice.
 A fresh runner starts with an empty cache.
 The initial job fetches each required object.
 * How it chooses what to serve
@@ -149,7 +144,7 @@ for arch in "${archs[@]}"; do
  fi
 done
 #+end_example
-=eessi_archdetect.sh -a cpupath= produces a colon‑separated list ordered from the most specific to the most generic.
+=eessi_archdetect.sh -a cpupath= produces a colon-separated list ordered from the most specific to the most generic.
 On an Ice Lake host, EESSI documentation reports the following.
 #+begin_example
 x86_64/intel/icelake:x86_64/intel/cascadelake:x86_64/intel/skylake_avx512:x86_64/intel/haswell:x86_64/generic
@@ -181,13 +176,13 @@ All of these must be set *before* initialisation, from
 | =EESSI_OVERRIDE_GPU_CHECK= | =1= to load accelerator modules with no driver present |
 
 The documentation notes there is no validation of the values. An
-override naming a target that does not exist gives a =MODULEPATH=
-pointing at nothing, and the failure appears later as an empty
-=module avail=.
+override naming a missing target gives a =MODULEPATH= pointing at nothing,
+and the failure appears later as an empty =module avail=.
 
-Which makes =EESSI_SOFTWARE_SUBDIR_OVERRIDE= the tool for the
-measurement in [[file:27-four-things-that-actually-happened.org][Four things that actually happened]]: to see what a different architecture's stack contains, name it,
-rather than reasoning about it from the architecture underfoot.
+That unvalidated override also turns =EESSI_SOFTWARE_SUBDIR_OVERRIDE= into
+the measurement tool from [[file:27-four-things-that-actually-happened.org][Four things that actually happened]]: to inspect
+what another host architecture carries in the software stack, name that
+target instead of reasoning from the host underfoot.
 #+end_detail
 
 #+ATTR_EB: :id eessi-archdetect-docs :title Two selectors, and the page that names the wrong one :kind discrepancy
@@ -197,7 +192,7 @@ says archspec chooses: "We use the *archspec* Python library to
 automatically select the best suited part of the software stack for a
 particular host, based on its system architecture."
 
-The shipped initialisation defaults say otherwise. In
+The default initialisation settings say otherwise. In
 [[https://github.com/EESSI/software-layer-scripts/blob/main/init/eessi_defaults][init/eessi_defaults]]:
 
 #+begin_example
@@ -227,14 +222,14 @@ one node type than on another, with the same module name loaded.
 
 2. Either that node's microarchitecture has no native build and archdetect
  fell back to a more generic one, which is the fallback policy working as
- designed; or an override is set in the job's environment, naming a
- target that is not the best available. The second is not validated, so
- nothing warns you.
+ designed; or an override is set in the job's environment, naming a slower
+ target than the best available. The second is unvalidated, so nothing
+ warns you.
 
 3. Read the ordered list with =eessi_archdetect.sh -a cpupath= on that node
  and compare the first entry against the directory that exists, then
- check the environment for the override variables. What a login node
- cannot tell you is which target a compute node resolves.
+ check the environment for the override variables. A login node gives no
+ signal about which target a compute node resolves.
  Detection reads that node's own =/proc/cpuinfo=. Same lesson as
  Four things that actually happened, one layer up.
 #+end_solution
@@ -243,18 +238,16 @@ Reading a stack off the wire, CernVM-FS uses a symlink whose stored target is a 
 Point it to a writable location.
 A site obtains a tree that behaves as if it were inside the repository.
 * What a site adds without writing to /cvmfs
-Three uses are defined.
-A stack built elsewhere cannot know the uses.
-*GPU drivers.* The driver belongs to the host kernel and cannot travel in a repository.
+Three uses are defined, and a stack built elsewhere lacks local knowledge of them.
+*GPU drivers.* The driver belongs to the host kernel and stays outside the repository.
 On 2025.06 the script writes NVIDIA driver links into
-=compat/.../lib/nvidia= via =EESSI_NVIDIA_OVERRIDE_DEFAULT=.
-It does not populate =host_injections= for those drivers.
-The documentation states: "Re‑run this script each time the NVIDIA GPU drivers on the host system are updated."
+=compat/.../lib/nvidia= via =EESSI_NVIDIA_OVERRIDE_DEFAULT=, leaving =host_injections= untouched for those drivers.
+The documentation states: "Re-run this script each time the NVIDIA GPU drivers on the host system are updated."
 It may expose libraries that are new to the driver version.
 *A full CUDA installation.* The CUDA and cuDNN packages in the repository contain only runtime libraries.
 Compiling CUDA code requires additional components.
 The script =install_cuda_and_libraries.sh= installs those components into the injection tree via EasyBuild.
-*Site software and site MPI.* The initialisation script derives the site tree from the stack path using string substitution.
+*Site software and site Message Passing Interface (MPI).* The initialisation script derives the site tree from the stack path using string substitution.
 #+begin_example
 sudo bash -c "echo 'EESSI_HOST_INJECTIONS=/shared_fs/path/to/host/injections/' \
  > /etc/cvmfs/domain.d/eessi.io.local"
@@ -293,7 +286,7 @@ read 2026-09-10:
 |---+---|
 | 2023.06 (default) | =foss/2022b=, =foss/2023a=, =foss/2023b= |
 | 2025.06 | =foss/2024a=, =foss/2025a=, =foss/2025b= |
-| 2026.06 | =foss/2026.1= (catalog still thin; default module hides it) |
+| 2026.06 | =foss/2026.1= (catalog still thin; default module omits it) |
 
 The live repository agrees, and says more than the table does. Its root
 catalog has exactly three nested catalogs, =/versions/2023.06=,
@@ -306,10 +299,11 @@ across 132. The live easystack
 =eessi-2026.06-eb-5.4.0-2026.1.yml= already lists =foss-2026.1.eb=;
 the catalog is what a thin first generation looks like from the
 outside. The root catalog's =/init/modules/EESSI/.modulerc.lua= is
-consistent with it: it makes 2023.06 the default and *hides* 2026.06.
+consistent with it: it makes 2023.06 the default and excludes 2026.06
+from default listings.
 
-The 165 is a catalog-walk count, not the official GPU-targets table.
-That table ships five NVIDIA compute capabilities (7.0, 8.0, 9.0, 10.0,
+The 165 is a catalog-walk count rather than the official GPU-targets table.
+That table lists five NVIDIA compute capabilities (7.0, 8.0, 9.0, 10.0,
 12.0) on four aarch64 plus ten x86_64 hosts. Extra catalog directories
 are host/accelerator combinations, not thirteen extra CCs.
 
@@ -326,9 +320,9 @@ Accelerator targets are named =accel/nvidia/cc<XY>=, and the
 initialisation script downgrades a compute capability that has no build
 to the nearest lower one ending in zero. In 2025.06 the ones that exist
 are =cc70=, =cc80=, =cc90=, =cc100= and =cc120= for NVIDIA, on four
-aarch64 targets and all ten x86_64 ones. 2025.06 does not ship ROCm
-accelerator targets. Those counts come from the catalogs rather than from the
-GPU-targets page, so they are what is on the wire today.
+aarch64 targets and all ten x86_64 ones. 2025.06 omits ROCm
+accelerator targets. Those counts are read from the live catalogs rather
+than the GPU-targets page, matching what sits on the wire today.
 #+end_detail
 Two limits must be stated plainly.
 These limits are needed.
@@ -338,7 +332,7 @@ Reading =$EESSI_SOFTWARE_SUBDIR= after initialisation is the check.
 The check consists of one line.
 The host still provides the driver, the network stack, the filesystem client and the scheduler.
 An MPI from the repository communicating with a site fabric matches the case [[file:32-host-injections.org][A site stack next to EESSI, not inside it]].
-It is the sole location where "mount it and go" does not cover the entire scenario.
+It is the sole location where "mount it and go" leaves extra site work.
 The 2025.06 tree also carries =lfoss/2025b= (LLVM =foss=).
 The versions table in the sources box lists the documented common
 toolchains, not every top-level module.
@@ -347,7 +341,7 @@ toolchains, not every top-level module.
 EESSI documentation, fetched 2026-09-10:
 
 - [[https://www.eessi.io/docs/overview/][overview]]: the three layers, and what the host OS still provides
-- [[https://www.eessi.io/docs/filesystem_layer/][filesystem layer]]: CernVM-FS, the Stratum 1s, the status page
+- [[https://www.eessi.io/docs/filesystem_layer/][filesystem layer]]: CernVM-FS, the Stratum 1 servers, the status page
 - [[https://www.eessi.io/docs/compatibility_layer/][compatibility layer]]: Gentoo Prefix and Portage
 - [[https://www.eessi.io/docs/software_layer/][software layer]]: EasyBuild, Lmod and the archspec claim
 - [[https://www.eessi.io/docs/software_layer/cpu_targets/][CPU targets]]: the target list and the fallback policy
@@ -360,22 +354,25 @@ Code, from [[https://github.com/EESSI/software-layer-scripts][EESSI/software-lay
 [[https://github.com/EESSI/software-layer-scripts/blob/main/init/eessi_defaults][init/eessi_defaults]], [[https://github.com/EESSI/software-layer-scripts/blob/main/init/minimal_eessi_env][init/minimal_eessi_env]],
 [[https://github.com/EESSI/software-layer-scripts/blob/main/init/eessi_environment_variables][init/eessi_environment_variables]], [[https://github.com/EESSI/software-layer-scripts/blob/main/init/eessi_archdetect.sh][init/eessi_archdetect.sh]].
 
-Live evidence: the nested catalogs and the stored variant symlinks quoted
-here were read out of the =software.eessi.io= root catalog at revision
-23927 by the method in Reading a stack off the wire: CernVM-FS.
+Live repository evidence beside that code: the nested catalogs and stored
+variant symlinks quoted here were read out of the =software.eessi.io= root
+catalog at revision 23927 on a test machine using the method in Reading a
+stack off the wire: CernVM-FS.
 #+end_detail
 
 #+ATTR_EB: :id EB-Elsewhere-1 :title Four machines
 #+begin_exercise
-For each machine, name the route, the two configuration decisions you
-would make, and the one check you would run before believing the result.
+For each machine below, say which stack route is right, which two
+configuration decisions to make, and which check to run before trusting the
+result.
 
-1. Your laptop, root available, 40 GB free.
-2. A university cluster login node where you have no privileges and the
- administrators are slow.
-3. A GitHub Actions runner, for a project whose test suite needs a recent
- compiler.
-4. A GPU node whose driver was updated last night.
+1. A personal laptop machine with root available, 40 GB free, and a fresh
+ stack configuration.
+2. A university cluster login machine where your account lacks privileges
+ and administrators respond slowly.
+3. A GitHub Actions runner whose test suite needs a recent compiler from
+ the stack.
+4. A GPU machine whose driver configuration was updated last night.
 
 #+begin_solution
 1. Route one, native. Set =CVMFS_CLIENT_PROFILE=single= and raise
@@ -391,7 +388,7 @@ would make, and the one check you would run before believing the result.
 
 3. Either, depending on privileges; the runner is ephemeral so the
  decisions are the cache location and pinning the EESSI version so the
- pipeline does not change under you. Check the first job's wall time
+ pipeline stays fixed under you. Check the first job's wall time
  against the second's: if they are the same, the cache is not being
  reused and every run is paying full price.
 
@@ -409,8 +406,8 @@ would make, and the one check you would run before believing the result.
 - The compatibility layer is why the host distribution stops mattering.
 - =eessi_archdetect.sh -a cpupath= returns an ordered list and the first
  target that exists on disk wins, so read =$EESSI_SOFTWARE_SUBDIR= rather
- than assuming.
-- Overrides are not validated: a target that does not exist gives an empty
+ than guessing.
+- Overrides are unvalidated: a missing target gives an empty
  =module avail=.
 - A site adds software and drivers through a variant symlink, without
  writing to =/cvmfs= and without invalidating a signature.

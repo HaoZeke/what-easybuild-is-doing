@@ -16,29 +16,28 @@ The failing build in [[file:20-reading-a-failed-build.org][Reading a failed buil
 EESSI's installation instructions cover a laptop.
 CernVM-FS provides a client profile for that case.
 [[file:26-the-same-stack-somewhere-else.org][The same stack somewhere else]] does it on four kinds of machine.
-On a large shared machine the mechanism stays the same and the *consequences* change: more users than maintainers, one tree, a scheduler, several microarchitectures, and a rebuild that costs somebody a night.
+On a large shared machine the mechanism stays the same and the *consequences* change: more users than maintainers, one tree, a scheduler, multiple microarchitectures, and a rebuild that costs somebody a night.
 * The path and the papers
 The learning path is [[file:learning-path.org][A path through this book]].
 The bibliography is [[file:papers.org][Papers]].
 
 * What the samples are
-The listings and transcripts are the book. A print or EPUB copy
-has those and nothing else.
+The listings and transcripts are the book. A print or Electronic Publication (EPUB)
+copy contains only those.
 
-In a browser, some pages also mount a table from eb-stack at build
+In a browser, an interactive page mounts a table from eb-stack at build
 time. Editing that table changes the on-page answer. Escape opens a
 playground. The Ask chip at the bottom searches the book and the
 EasyBuild, EESSI and eb-stack remotes. Hypothesis loads on every
-article. Those controls are not in the EPUB. They do not
-configure, compile, or link.
+article. Those controls stay out of the EPUB edition, and they omit
+configuration, compilation, and linking.
 
 When a step needs a real toolchain, the page shows a recording of a
 real run, with where and when printed beside it. That recording is
 what print gets too.
 * Who wrote this
-Rohit Goswami maintains software stacks on a national machine.
-Rohit Goswami runs the same tools on a laptop.
-Rohit Goswami wrote [[https://eb-stack.rgoswami.me][eb-stack]]. eb-stack is the updater and generator that emits the =.eb= files EasyBuild then builds.
-The samples on these pages borrow tables from that generator.
-The samples are not the generator.
-The samples are not EasyBuild.
+Rohit Goswami maintains software stacks on a national machine and runs the same
+tools on a laptop. He wrote [[https://eb-stack.rgoswami.me][eb-stack]], the
+updater and generator that emits the =.eb= files EasyBuild builds. Page samples
+borrow tables from that generator while remaining distinct from both the
+generator and EasyBuild itself.

@@ -24,7 +24,7 @@
 
 #+begin_questions
 - What runs when a new module is written in EESSI?
-- How does CSCS lay out a site suite?
+- How does Centro Svizzero di Calcolo Scientifico (CSCS) lay out a site suite?
 - Which of EESSI's three uses is a pull request, and which is a
  nightly?
 #+end_questions
@@ -43,7 +43,7 @@
 - [[file:45-a-portable-test-leaves-the-machine-in-the-config.org][A portable test leaves the machine in the config]],
  for a test that can run on more than one site.
 #+end_prerequisites
-Portable tests not listed for their software do not run when the software is merged.
+Portable tests missing from their software's mapping stay skipped when the software is merged.
 EESSI provides a mapping file as its answer.
 CSCS provides a directory of checks and a daily invocation as its answer.
 Both implement the same concept.
@@ -66,13 +66,13 @@ The end user passes =--name GROMACS= or does not.
 The mapping lives in EESSI/software-layer-scripts, not next to the test classes.
 Testing and the four things it can mean already named it: [[https://github.com/EESSI/software-layer-scripts/blob/main/tests/eessi_test_mapping/software_to_tests.yml][software_to_tests.yml]].
 Adding GROMACS to the stack without a line in that file gives a green build a module the suite will not touch.
-The generalisable rule is that a test has a location, and a result without its location is not a result.
+The generalisable rule is that a test needs a location, and a result without its location lacks standing.
 The mapping is that location, written down.
-Available tests in the public suite include GROMACS (six HECBioSim systems, implemented on top of ReFrame's =hpctestlib=), TensorFlow (the multi‑worker Keras tutorial), CP2K, OpenFOAM and the OSU microbenchmarks.
+Available tests in the public suite include GROMACS (six HECBioSim systems, implemented on top of ReFrame's =hpctestlib=), TensorFlow (the multi-worker Keras tutorial), CP2K, OpenFOAM and the Ohio State University (OSU) microbenchmarks.
 Each class lives in [[https://github.com/EESSI/test-suite][EESSI/test-suite]] under =eessi/testsuite/tests/apps/=.
 The mapping connects a module name to those classes.
-* CSCS: config, checks, CI
-The CSCS suite =eth-cscs/cscs-reframe-tests= provides the layout cited in the official ReFrame README, which is the most complete public tree.
+* CSCS layout for config, checks, and =ci/=
+The CSCS suite =eth-cscs/cscs-reframe-tests= provides the layout cited in the official ReFrame README, the fullest public tree.
 The three directories that run a job are =config/=, =checks/=, and =ci/=.
 The tree also carries =containers/=, =deprecated_checks/=, =hpctestlib/=, =reframe_reporter/=, =uenv_checks/=, and =utility/=.
 #+begin_example
@@ -91,15 +91,15 @@ reframe -C cscs-reframe-tests/config/cscs.py \
 =-R= causes recursion.
 =-l= causes listing.
 The listing command is the inventory. The nightly job in [[https://github.com/eth-cscs/cscs-reframe-tests/tree/master/ci][ci/]] runs =--mode daily_production=.
-A site copying this layout does not need EESSI.
-The site must have a configuration file describing its partitions, a directory of tests that do not name those partitions, and a nightly job that runs that pair.
+A site copying this layout runs independently of EESSI.
+The site provides a configuration file describing its partitions, a directory of partition-agnostic tests, and a nightly job pairing the two.
 =portable_tests.md= in that tree defines the written rule for what a check may take for granted.
 EESSI's mixin implements the same rule, enforced in code.
-* LUMI, CSC and why this is a part
-The CSC Finland computing‑environment course contains ten topics on using Puhti and Mahti, including modules, batch jobs, Allas and containers.
-The course is not a ReFrame course.
-LUMI's user documentation covers the same material for that machine.
-The ReFrame course consists of CSCS's webinar, the official tutorial, and EESSI's writing‑tests page.
+* LUMI and the Finnish computing course
+Finland's IT Center for Science (=CSC=) runs a computing-environment course with ten topics on Puhti and Mahti, covering modules, batch jobs, Allas, and containers.
+That curriculum teaches cluster usage rather than ReFrame.
+The Large Unified Modern Infrastructure (LUMI) user documentation covers the same material for that machine.
+The ReFrame course is split across CSCS's webinar, the official tutorial, and EESSI's writing-tests page.
 These pages are ReframeReader rather than a subsection of Testing.
 The fourth kind of testing has its own layout. The centres that run
 it teach it as an independent course.
@@ -112,8 +112,8 @@ the mapping file has to contain the software yet.
  EESSI. The reviewer asks for the five-minute case.
 2. The nightly on a CPU partition, every GROMACS HECBioSim
  system the suite knows.
-3. A user on a laptop with the EESSI CernVM-FS client,
- asking whether =mpi4py= imports and reduces.
+3. A laptop user has the EESSI CernVM-FS client mounted and
+ asks whether =mpi4py= imports and reduces.
 #+begin_solution
 1. =reframe --name GROMACS --tag CI -r=, after the mapping
  names GROMACS. Without the mapping entry the bot has
@@ -122,8 +122,8 @@ the mapping file has to contain the software yet.
  *in the same change*.
 
 2. =reframe --name GROMACS -r= on that partition, no =CI=
- tag. The mapping already contains it; the nightly is
- not the time to add the line.
+ tag. The mapping already contains it; adding the line belongs
+ in the contribution PR rather than the nightly.
 
 3. =reframe --name EESSI_MPI4PY -r= against a configuration
  that describes the laptop (local scheduler, the EESSI
@@ -139,7 +139,7 @@ the mapping file has to contain the software yet.
 tests, [[https://github.com/EESSI/software-layer-scripts/blob/main/bot/test.sh][bot/test.sh]], the mapping file named in Testing, and the four things it can mean.
 [[https://github.com/eth-cscs/cscs-reframe-tests][eth-cscs/cscs-reframe-tests]]
 README: [[https://github.com/eth-cscs/cscs-reframe-tests/tree/master/config][CSCS config/]], [[https://github.com/eth-cscs/cscs-reframe-tests/tree/master/checks][CSCS checks/]], [[https://github.com/eth-cscs/cscs-reframe-tests/tree/master/ci][CSCS ci/]], the listing command.
-[[https://csc.fi/en/training-calendar/csc-computing-environment-self-learning/][CSC Computing Environment self-learning]]: ten topics, no
+=CSC= [[https://csc.fi/en/training-calendar/csc-computing-environment-self-learning/][Computing Environment self-learning]]: ten topics, no
 ReFrame. CSCS 2022 ReFrame webinar: the separate course.
 #+end_detail
 
@@ -150,7 +150,7 @@ ReFrame. CSCS 2022 ReFrame webinar: the separate course.
  contribution (=CI=), nightly, end user.
 - CSCS lays out [[https://github.com/eth-cscs/cscs-reframe-tests/tree/master/config][the config tree]], [[https://github.com/eth-cscs/cscs-reframe-tests/tree/master/checks][the checks tree]], [[https://github.com/eth-cscs/cscs-reframe-tests/tree/master/ci][the ci tree]]. The machine,
  the tests, and the invocation stay apart.
-- CSC's computing-environment course is not this course.
+- The =CSC= computing-environment course teaches cluster usage instead.
  ReFrame is taught as its own unit, which is why it is
  a part of this book.
 #+end_keypoints

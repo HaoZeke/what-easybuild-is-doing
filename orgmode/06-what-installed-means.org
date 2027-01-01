@@ -31,7 +31,7 @@
 A completed build prints a single line and creates one file.
 The line indicates that the install succeeded.
 The file is a modulefile and is the only component a user ever encounters.
-A green line and a modulefile do not mean the software runs.
+A green line and a modulefile leave runtime behaviour untested.
 The bugs that remain reach a user under the developer's name.
 * Existence is the default claim
 After the install step copies files into place, EasyBuild checks the count.
@@ -47,8 +47,7 @@ sanity_check_paths = {
 }
 #+end_src
 Two keys exist, each a list of paths relative to the install directory.
-The check asserts that three paths exist.
-It does not assert executability, correct version, or start capability.
+The check asserts only that three paths exist, leaving executability, version, and startup unverified.
 A zero-byte file at =bin/vasp_std= would satisfy it.
 The parameter only checks that those paths exist.
 The word "installed" suggests a much stronger claim than the underlying check.
@@ -75,13 +74,13 @@ A package receives an executing check when its easyblock provides
 one, or when its author writes one.
 Many easyconfigs have neither.
 For those, "installed" means that the files are present.
-* A third kind of check, for a failure the first two cannot see
-The recorded runtime library search path, the RPATH, is a third check.
+* A third check for missing shared libraries
+The recorded runtime library search path (=RPATH=) is a third check.
 It reads installed binaries.
 It resolves libraries they link against.
 It reports any that are missing.
-It catches something the other two checks cannot detect structurally.
-A file exists. =--help= runs. The binary still cannot start.
+It catches linking errors structurally outside the reach of the first two checks.
+A file exists and =--help= runs, yet the binary still fails to start.
 Those are three claims of increasing strength.
 Knowing which of the three a given package satisfies reveals what its green build signifies.
 * Where the check ran is part of what it proved
@@ -110,10 +109,10 @@ Read the third and fourth commands together.
 The variable =$EBROOTQMCPACK= expands to =/sw/arch/...=.
 The expansion contains no architecture information.
 The preceding command shows =/sw/arch= resolving to the directory =AMD-ZEN2=.
-The module text is architecture‑neutral.
-The target path is architecture‑specific.
+The module text is architecture-neutral.
+The target path is architecture-specific.
 Loading the same module on a node with a different architecture makes the same string resolve to a different tree with a binary compiled for that architecture.
-The module does not record which tree was loaded.
+The module omits any record of which tree was loaded.
 The omission enables the subsequent mistake.
 A problem was declared fixed after testing on an interactive node.
 The binary started, resolved its libraries, and ran.
@@ -123,15 +122,14 @@ The user's node did not use that architecture.
 The check verified a different tree.
 That tree was already correct.
 "It works" is incomplete without specifying where.
-On a heterogeneous cluster the location is not a minor detail.
+On a heterogeneous cluster the location matters.
 Verify on the node type that failed.
 #+ATTR_EB: :id EB-Installed-1 :title What has this green build established
 #+begin_exercise
 Three packages install without error on a cluster with two processor
 architectures. Their easyconfigs differ:
 
-- =alpha= declares =sanity_check_paths= naming three binaries, and
- nothing else.
+- =alpha= declares =sanity_check_paths= naming three binaries alone.
 - =beta= declares the same, plus =sanity_check_commands= running
  =beta --version=.
 - =gamma= declares the same as =beta=, and its build had
@@ -141,23 +139,22 @@ For each, say what the green build establishes. Then say what none of
 the three establishes.
 
 #+begin_solution
-=alpha=: three paths exist, on one of the two architectures. Not that
-they are executable, not that they are the right version, not that they
-can start. A zero-byte file would have passed.
+=alpha=: three files exist on one architecture, while the build leaves
+executability, version, and startup unverified. A zero-byte file passes
+that existence check.
 
-=beta=: the same, plus one command ran and returned. That is genuinely
-stronger, and it is still bounded by what =--version= touches, which is
-usually argument parsing and a string.
+=beta=: the same file check passes on that architecture, plus one command
+ran and returned. That stronger check remains bounded by what =--version=
+touches, which in most tools covers only argument parsing and a string.
 
-=gamma=: that the files were copied. Nothing else. =skipsteps= removed
-the step that would have decided whether the install counted, so the
-green means the build reached the end rather than that anything was
-verified.
+=gamma=: the build copied the files and skipped the check step.
+Because =skipsteps= removed =sanitycheck=, the green build reports only that
+installation reached the end with nothing verified.
 
-None of the three establishes anything about the other architecture. The
-install tree is separate per architecture, and a check runs where the
-build ran. On a heterogeneous cluster "it works" is incomplete until it
-says where, and the node to verify on is the one that failed.
+None of the three checks establishes anything about the other architecture.
+The install tree is separate per architecture, and each check runs where
+the build ran. On a heterogeneous cluster "it works" stays incomplete until
+it names the node, so verify on the architecture that failed.
 #+end_solution
 #+end_exercise
 
@@ -168,9 +165,9 @@ The dynamic linker consults =DT_RPATH= before =LD_LIBRARY_PATH=, and =DT_RUNPATH
 Patching a binary in that way and testing it in a shell that already has the library on =LD_LIBRARY_PATH= makes resolution go through the environment.
 No report about the patch is produced.
 The test can pass while only showing that the shell already contained the library.
-Test in a way that the environment cannot answer for.
+Test in a way that isolates the binary from the shell environment.
 =LD_PRELOAD= handles a single library; otherwise read the resolution instead of the exit code.
-A test that can pass for a reason other than the one being tested does not qualify as a test.
+A test that passes for a reason other than the one under check is invalid as evidence.
 That matches the shape of [[file:05-a-versionsuffix-is-part-of-the-name.org][A versionsuffix is part of the name]]'s stale name: an accurate observation carrying a wrong inference.
 * The modulefile is the deliverable
 Pages 1 through 5 collectively produce a single text file.
@@ -184,7 +181,7 @@ The expression =moduleclass = 'tools'= appears in the sample from An easyconfig 
 It is a modulefile concern that propagated to the easyconfig.
 The modulefile may be entirely correct while describing an incorrect dependency tree.
 The module name still carries the CUDA string that no longer matches the GPU.
-A module labeled CUDA 12.9.1 declares a dependency on CUDA 12.9.1.
+A module labelled CUDA 12.9.1 declares a dependency on CUDA 12.9.1.
 Both are accurate.
 It resolves into a 13.0 tree.
 The modulefile contains no false information.
@@ -193,7 +190,7 @@ The module remains unusable.
 | Check | What a pass establishes | What it misses |
 |---+---+---|
 | =sanity_check_paths= | These paths exist | Whether they are executable, the right version, or able to start. A zero-byte file passes. |
-| =sanity_check_commands= | Something ran and returned | Anything the command does not reach. =--help= never touches the code that computes. |
+| =sanity_check_commands= | Something ran and returned | Anything outside the command's code path. =--help= never touches the code that computes. |
 | The runtime library search path | Everything the binaries link resolves | Whether the program is correct, and whether the same is true on another node |
 
 A package includes the first check.
@@ -205,13 +202,13 @@ On a cluster with more than one architecture it names one architecture.
 Verify on the failing node type, however far away it is.
 =patchelf --set-rpath= writes =DT_RUNPATH=.
 The dynamic linker consults =DT_RUNPATH= after =LD_LIBRARY_PATH=.
-A test that your own shell can satisfy is not a test.
-The modulefile at the end of all this is the only artifact a user meets.
+A test that your own shell can satisfy is no real test.
+The modulefile at the end of all this is the only artefact a user meets.
 It is generated from every inference in this book.
-It can be accurate about a tree that does not work.
+It can accurately describe a broken tree.
 
 #+begin_keypoints
-- A completed build prints a line and writes a modulefile. Neither proves the software runs.
-- =sanity_check_paths= is a count of files, not a test of behaviour.
+- A completed build prints a line and writes a modulefile, yet neither establishes that the software runs.
+- =sanity_check_paths= counts files rather than testing behaviour.
 - The gap between those two claims is where user-facing bugs live.
 #+end_keypoints

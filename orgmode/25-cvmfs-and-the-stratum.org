@@ -32,27 +32,20 @@
  mode belongs to.
 #+end_objectives
 [[file:11-eessi-somebody-elses-stack.org][EESSI, somebody else's stack]] referenced a software stack located at =/cvmfs= without defining =/cvmfs=.
-CernVM-FS provides a read‑only filesystem distributed via plain HTTP.
+CernVM-FS provides a read-only filesystem distributed via plain HTTP.
 Complete access is provided through a shell.
-[[cite:blomerDistributingLhcApplication2011][Blomer, Aguado‑Sánchez, Buncic and Harutyunyan 2011]] created it for LHC software.
-It handled several gigabytes per release.
-It handled hundreds of thousands of files.
-It handled an object count around 10^7 throughout its history.
+[[cite:blomerDistributingLhcApplication2011][Blomer, Aguado-Sánchez, Buncic and Harutyunyan 2011]] created it for Large Hadron Collider (LHC) software.
+Each release spans gigabytes across hundreds of thousands of files, reaching an object count around 10^7 over its history.
 [[cite:blomerEvolutionGlobalScale2015][Blomer et al. 2015]] is the later survey of that design at global scale.
 [[cite:meuselRecentDevelopmentsCernvmfile2015][Meusel et al. 2015]] describes the server backend.
-The backend supports union publish.
-The backend uses content-addressed objects.
-The backend implements the transaction that reads a stack off the wire.
+That server backend supports union publish, stores content-addressed objects, and implements the transaction that reads a stack off the wire.
 The transaction starts on Stratum 0.
 The primary challenge involves metadata rather than bulk data volume.
 Transport uses HTTP.
 Any web cache works with this transport.
 Hashes ensure authenticity across untrusted caches.
 Hashes preserve cacheability.
-All commands in this page execute on a standard machine lacking a CernVM-FS client.
-All commands in this page execute on a standard machine lacking a mount.
-All commands in this page execute on a standard machine lacking elevated privileges.
-All commands in this page execute on a standard machine lacking a specific account.
+Every command on this page executes on a standard machine with no CernVM-FS client, no mount, no elevated privileges, and no special account.
 The public EESSI repository responds to plain GET requests.
 This page performs verification instead of description.
 Each numeric value returned originates from the network on 2026-09-10.
@@ -81,18 +74,15 @@ Yfe0b764e723f0fdba0522e72b59f86f66f5234d7
 5647f8f42af43e4fb10ec4c3586fa5fbd823982d
 <256 bytes of RSA signature>
 #+end_src
-The format is thirteen single-letter fields, a separator, a 40‑character certificate fingerprint, and a 256‑byte signature.
-For a repository holding three generations of a software stack, the whole file is 603 bytes.
+The format is thirteen single-letter fields, a separator, a 40-character certificate fingerprint, and a 256-byte signature.
+The whole file is 603 bytes for a repository storing three generations of a software stack.
 The next ten letters are the ones this page uses.
-=C= is the content hash of the root file catalog.
-=B= is the catalog size, 26624 bytes.
-=S= is the revision number, 23927.
-The revision number is the count of times this repository has been published.
-=D= is the time‑to‑live of the root catalog in seconds, 240 (four minutes).
-The time‑to‑live is the interval after which a client will look for a newer revision.
-=R= is =d41d8cd98f00b204e9800998ecf8427e=.
-The value is the MD5 of the empty string.
-=T= is a Unix timestamp, 2026-09-09 08:41:32 UTC.
+=C= gives the content hash of the root file catalog.
+=B= gives the uncompressed size, 26624 bytes.
+=S= gives the revision number, 23927, counting how many times this repository has been published.
+=D= sets the root catalog's time-to-live in seconds, 240 (four minutes), after which a client checks for a newer revision.
+=R= records =d41d8cd98f00b204e9800998ecf8427e=, the MD5 of the empty string.
+=T= is a Unix timestamp, 2026-09-09 08:41:32 =UTC=.
 =X= is the hash of the certificate that signed this.
 =H=, =M= and =Y= are hashes of the tag history, the repository metadata, and the reflog checksum.
 The same request against a different Stratum 1 returns the same bytes.
@@ -103,7 +93,7 @@ C7ca4fb6b5db9c1432243b47e306e46327cdeda19
 B26624
 #+end_src
 Replication means that a Stratum 1 mirrors immutable objects and includes a copy of the signed manifest.
-Replication does not make a Stratum 1 an independent service with its own state.
+Replication keeps a Stratum 1 strictly a stateless mirror rather than an independent service.
 * Content addressing, and how to check it
 
 #+ATTR_EB: :title Two numbers, before you look
@@ -125,7 +115,7 @@ form, and =B= in the manifest is the uncompressed size. Decompressing the
 #+end_reveal
 #+end_predict
 The manifest shows the root catalog =7ca4fb...=.
-Objects are stored in =data/=, organized into 256 directories based on the first two hex digits of their hash.
+Objects are stored in =data/=, organised into 256 directories based on the first two hex digits of their hash.
 #+begin_src ebtranscript :source "curl and python3 against the EESSI Stratum 1, local workstation, 2026-09-10" :caption "Fetch by hash, then check the hash"
 $ h=7ca4fb6b5db9c1432243b47e306e46327cdeda19
 $ curl -sS -o cat.obj $base/data/${h:0:2}/${h:2}C
@@ -151,7 +141,7 @@ Nothing in the transport had to be trusted for that to be checkable.
 *The hash covers the compressed form.* The documentation says "The cryptographic content hash refers to the zlib-compressed version of the file".
 The numbers agree: 5511 bytes stored, hashing to the object name; 26624 bytes after decompression.
 *=B= in the manifest is the uncompressed size.* 26624, exactly what =zlib.decompress= produced.
-*A catalog is a SQLite database.* Not a format to reverse-engineer; a file that can be opened.
+*A catalog is a SQLite database.* Open it directly with =sqlite3= instead of reverse-engineering a custom binary format.
 #+ATTR_EB: :id cvmfs-object-suffix :title The trailing C, and where it is not written down :kind discrepancy
 #+begin_detail
 The object was fetched from =data/7c/a4fb...cdeda19C=, with a =C=
@@ -164,8 +154,7 @@ HTTP 404
 $ curl -sS -o obj.bin -w 'HTTP %{http_code}\n' $base/data/7c/a4fb...cdeda19C
 HTTP 200
 #+end_example
-The server infrastructure appendix of CernVM-FS documents the =00..ff= split and the content-addressed naming.
-It does not document this suffix.
+The server infrastructure appendix of CernVM-FS documents the =00..ff= split and the content-addressed naming while leaving this suffix undocumented.
 It was established here by trying both against the live repository.
 The outcomes were a 404 and a 200.
 Treat the suffix as a fact about the deployed format rather than a documented interface.
@@ -176,7 +165,7 @@ The =.cvmfsdirtab= fetch later in this page relies on that.
 =md5path_1= and =md5path_2= form the two halves of an MD5, with paths omitted and only their hashes retained.
 Absolute paths are not stored to conserve space.
 MD5 hash values of the absolute path names are stored instead.
-A lookup consists of a hash and an index probe at any depth, but this prevents a catalog from being listed by prefix.
+A lookup is a hash plus an index probe at any depth, which rules out listing a catalog by prefix.
 The catalog field previous_revision is a hash. Each published
 revision names the one before it.
 The =flags= column encodes the type of each entry. The live histogram is small enough to read in full.
@@ -221,13 +210,11 @@ $ sqlite3 cat.db 'select flags, count(*) from catalog group by flags order by 2 
 3|3
 #+end_src
 The root catalog of the entire EESSI software stack is 26 kilobytes and contains minimal information.
-It records the top‑level layout and, for each EESSI version, stores a hash and a promise.
+It records the top-level layout and, for each EESSI version, stores a hash and a promise.
 Requesting any path under =/versions/2025.06= causes the client to fetch that catalog first, verify it in the same manner, and then proceed.
-There is no limit to the nesting depth.
-A client that never enters a subtree does not download its metadata.
-The root catalog's hash appears in the signed manifest.
-Each nested catalog's hash appears in its parent.
-Each file's hash appears in the catalog that lists it.
+Nesting depth has no fixed limit.
+A client skips metadata downloads for every subtree it leaves untouched.
+The signed manifest carries the root catalog's hash, each parent catalog carries the hashes of its nested children, and every file's hash sits in the catalog listing that file.
 The structure is a Merkle tree with a single signature at the top.
 #+begin_src ebtranscript :source "sqlite3 on the same root catalog, 2026-09-10" :caption "Where the repository is cut"
 $ sqlite3 cat.db 'select path, sha1, size from nested_catalogs order by path'
@@ -263,14 +250,13 @@ subtree. Read out of the root catalog of =software.eessi.io= at revision
 Fifty-one million files and 6.8 terabytes, accounted for by a 26-kilobyte
 database that itself lists twenty-five entries. Forty thousand nested
 catalogs is what makes that work: a client mounting the repository fetches
-this one file, and the metadata for anything it does not open costs it
-nothing.
+this one file, and metadata for unopened subtrees costs it nothing.
 
 One level down, =/versions/2025.06= is a 247-kilobyte catalog with 891
 entries, of which 501 are transition points into further catalogs, and its
-own subtree accounts for 3.68 terabytes. Its =properties= table carries
-=root_prefix= =/versions/2025.06= and revision 9291, and *no* TTL row:
-the time to live lives in the root catalog only.
+own subtree accounts for 3.68 terabytes. Its =properties= table has
+=root_prefix= =/versions/2025.06= and revision 9291, omitting any =TTL= row
+since the time to live belongs in the root catalog alone.
 
 Deeper again, for one CPU target, the split is visible in the shape of the
 two catalogs: =x86_64/amd/zen4/modules= has 3241 entries and no nested
@@ -286,12 +272,6 @@ The hash resides in the catalog.
 The file is fetched like any other file.
 The suffix C is the catalog object. A regular file has no suffix. Other catalog types carry a letter of their own.
 * The cut points are declared, and the declaration is readable
-The fourth software-layer line =.../software/*/*= cuts a catalog per installed package version.
-Opening one module's files pulls in metadata for that package only.
-The line above it, =.../reprod=, is the reproducibility directory of [[file:24-development-environments.org][Standing where the build stood]].
-EESSI publishes the easyconfig, the environment script, and the easyblock source for everything in the stack.
-The items are catalogued separately.
-The items cost nothing until requested.
 #+begin_src ebtranscript :source "curl and zlib against the EESSI Stratum 1, 2026-09-10; the file is 1283 bytes, abridged here" :caption "EESSI's own .cvmfsdirtab, fetched by content hash"
 $ sqlite3 cat.db "select name, hex(hash) from catalog where flags=4"
 README.eessi|A3494CC2E08BF1EA8AB6948019459E95A2AAC036
@@ -326,10 +306,10 @@ These items are catalogued separately.
 They cost nothing until asked for.
 #+ATTR_EB: :id EB-CVMFS-2 :title Verify a repository yourself
 #+begin_exercise
-Do this one rather than reading it. You need =curl=, =python3= and
-=sqlite3=, and no privileges.
+Fetch and verify a live repository yourself using =curl=, =python3=, and
+=sqlite3=, with no privileges.
 
-1. Fetch =.cvmfspublished= from a public Stratum 1 and read off =C=, =B=,
+1. Fetch =.cvmfspublished= from a public Stratum 1 repository and read off =C=, =B=,
  =S= and =D=.
 2. Fetch the root catalog object by its hash and check =sha1sum= against
  the name you requested.
@@ -344,12 +324,12 @@ repository you pick; the numbers will differ and the relationships will
 not. If =sha1sum= disagrees with the object name, you have found either a
 corrupted mirror or a much more interesting problem.
 
-Step 5 is why the exercise exists. To change one file you need a catalog
-that names its new hash; to change a catalog you need its parent to name
-*that* new hash, recursively, up to the root; and the root catalog's hash
-is in the signed manifest. So you need the repository's private key, and
-then also to defeat the whitelist, which is signed by a different key
-whose public part reached the client out of band.
+Step 5 examines how that repository object chain resists tampering. Changing
+one file requires a catalog recording its new hash, and changing that
+catalog requires its parent to record the new catalog hash recursively up
+to the root catalog whose hash sits in the signed manifest. An attacker must
+obtain the repository's private key and defeat the whitelist, which is
+signed by a separate key whose public half reached the client out of band.
 
 What you do *not* need to compromise: any Stratum 1, any proxy, or the
 network. Those carry immutable objects that the client checks for itself,
@@ -376,20 +356,19 @@ kilobytes and lists twenty-five entries.
  part 2.
 
 #+begin_solution
-1. The =statistics= table, column =subtree_regular=. Every catalog
- carries counters for itself (=self_*=) and for everything below it
- (=subtree_*=), so a 26 kB file can account for a subtree it does not
- list.
+1. The answer is column =subtree_regular= in the =statistics= table. Every
+ catalog has counters for itself (=self_*=) and for everything below it
+ (=subtree_*=), letting a 26 kB file account for an unlisted subtree.
 
 2. One catalog, the root, and the objects for whatever =ls= needs, which
  is metadata rather than content: the entries are in the catalog it
  already fetched. The three version directories are transition points,
  and their catalogs are not fetched until something enters them.
 
-3. The version catalog, then the CPU target's =software= catalog, then
- the nested catalog for that installation directory, then the file's
- own object, verified against the hash the catalog gave. Four fetches
- where a flat design would have needed one enormous one.
+3. The client must fetch four items in order: the version catalog, the CPU
+ target's =software= catalog, the nested catalog for that installation
+ directory, and the file's own object, verified against the catalog hash.
+ Four fetches where a flat design would have needed one enormous one.
 
 4. The client would download metadata for 51.7 million files and 8.4
  million directories to answer =ls= on a directory with three entries
@@ -408,7 +387,7 @@ Whitelists have an expiration.
 Signatures are valid for 30 days by default.
 =cvmfs_server resign= must be run again before expiration.
 When the master key resides on a hardware token, the validity period is seven days instead of thirty.
-A compromised repository key is handled with a blacklist that precedes the white‑list.
+A compromised repository key is handled with a blacklist that precedes the white-list.
 One limit is stated plainly upstream.
 #+begin_quote
 The whitelist is signed with a different RSA key, the *repository master
@@ -416,16 +395,12 @@ key*. Only the public part of this master key needs to be distributed to
 clients.
 #+end_quote
 
-#+begin_quote
-Blacklisted fingerprints prevent clients from loading future repository
-publications by a corresponding compromised repository key, but they do
-not prevent mounting a repository revision that had previously been
-mounted on a client, because the catalog for that revision is already in
-the cache.
-#+end_quote
+A blacklisted fingerprint can block clients from loading future repository
+publications signed by a compromised repository key, while any revision
+previously cached on a client stays mountable from its local catalog.
 New content is introduced at a single location, the *Stratum 0*.
 The machine is called the release manager or publisher.
-The release manager mounts the repository read‑only.
+The release manager mounts the repository read-only.
 The release manager overlays the repository with a union filesystem.
 Changes are written to a scratch area instead of the repository.
 =cvmfs_server transaction= opens that.
@@ -433,8 +408,7 @@ Changes are written to a scratch area instead of the repository.
 =abort= discards them.
 Upstream describes the relevant property with three words: "Publishing is an atomic operation."
 Everything a client observes is a published revision, indicated by the =S= field and a =previous_revision= hash.
-A client does not apply an older revision.
-When a particular revision of a file system resides in a client's local cache, the client will no longer apply an older revision.
+Once a particular revision resides in a client's local cache, the client rejects any older revision.
 * One writer
 Stratum 1 is a standard web server.
 It uses the CernVM-FS server toolkit to keep a mirror of a repository served by Stratum 0.
@@ -449,23 +423,18 @@ This produces one upstream request.
 #+begin_example
 collapsed_forwarding on
 #+end_example
-The client is a FUSE filesystem mounted by =autofs= on first access and unmounted after a period of inactivity.
-It initially runs as root, then drops root privileges and changes the persona to the =cvmfs= user early in the file system initialization.
 * The local client
-The client is a FUSE filesystem mounted by =autofs= on first access.
-The client is unmounted when no access occurs for a period.
-The client starts with root privileges.
-The client drops root privileges.
-The client changes to the =cvmfs= user early in the file system initialization.
-#+ATTR_EB: :id cvmfs-caches :title The four caches, and their shipped defaults :kind reference
+The client runs as a =FUSE= filesystem mounted by =autofs= on first access and unmounted after idle inactivity.
+At startup it runs with root privileges, then drops them and switches to the =cvmfs= user early in initialisation.
+#+ATTR_EB: :id cvmfs-caches :title The four caches, and their default settings :kind reference
 #+begin_detail
-From =/etc/cvmfs/default.conf= as shipped
+From =/etc/cvmfs/default.conf= as distributed
 ([[https://github.com/cvmfs/cvmfs/blob/devel/mount/default.conf][cvmfs/cvmfs, devel branch]])
 and the client documentation:
 
 | Layer | Setting | Default |
 |---+---+---|
-| kernel attribute cache | (FUSE) | 1 minute |
+| kernel attribute cache | (=FUSE=) | 1 minute |
 | in-memory metadata cache | =CVMFS_MEMCACHE_SIZE= | not stated in the documentation |
 | local disk cache | =CVMFS_CACHE_BASE= | =/var/lib/cvmfs= |
 | disk cache soft limit | =CVMFS_QUOTA_LIMIT= | =4000= megabytes |
@@ -473,32 +442,27 @@ and the client documentation:
 | HTTP timeout, with a proxy | =CVMFS_TIMEOUT= | 5 seconds |
 | HTTP timeout, direct | =CVMFS_TIMEOUT_DIRECT= | 10 seconds |
 
-Replacement is least-recently-used, and the threshold is not the quota:
+Replacement is least-recently-used, and the eviction threshold sits below the quota:
 "When exceeding the cache quota, files are deleted until the overall cache
 size is less than or equal to the cache threshold. The cache threshold is
 hard-wired in this client to half of the cache quota."
 
-For a single machine the shipped configuration documents
+For a single machine the default configuration documents
 =CVMFS_CLIENT_PROFILE=single= for "laptops or fewer than 5 machines", and
 EESSI's own instructions raise the quota to
 =CVMFS_QUOTA_LIMIT=10000=.
 #+end_detail
+* Why it is read-only
 Three independent reasons each suffice on their own.
 *Objects are named by their content.* Changing a file's bytes changes its name.
-There is nowhere to write a modification of a file that is still that file.
+No path exists to modify a file while keeping its name.
 *The signature covers the whole tree.* The signed manifest fixes the root catalog hash.
 The root catalog hash fixes every nested catalog and every file hash below it.
 A local write breaks the chain that makes the repository verifiable at all.
-*There is no client write path.* Publishing is defined as a server-side atomic operation through a union filesystem on the release manager machine.
-The site-specific escape hatch cannot be a write.
+*No client write path exists.* Publishing is defined as a server-side atomic operation through a union filesystem on the release manager machine.
+The site-specific escape hatch must avoid writes altogether.
 It is a symlink whose *stored target is a variable reference*, expanded by the client from its own configuration.
 Three of them appear in the live catalog above:
-* Why it is read-only
-The signed entity equals that string.
-A site that redirects =EESSI_HOST_INJECTIONS= elsewhere changes the symlink target.
-The signature stays valid.
-The entire trick consists of this.
-The description appears in [[file:26-the-same-stack-somewhere-else.org][The same stack somewhere else]].
 #+begin_src ebtranscript :source "sqlite3 on the root catalog of software.eessi.io, revision 23927, 2026-09-10" :caption "Variant symlinks, as stored"
 $ sqlite3 cat.db "select name, symlink from catalog where flags=12
 > and symlink like '\$(%'"
@@ -506,11 +470,10 @@ host_injections|$(EESSI_HOST_INJECTIONS:-/opt/eessi)
 nvidia|$(EESSI_NVIDIA_OVERRIDE_DEFAULT:-/dev/null)
 override|$(EESSI_LIB_OVERRIDE_DEFAULT:-/dev/null)
 #+end_src
-The signed data is that string.
+The signed data is that literal string.
 A site that points =EESSI_HOST_INJECTIONS= somewhere else changes what the symlink resolves to without invalidating a signature.
 It contains exactly the bytes it was signed with.
-That is the whole trick.
-It is [[file:26-the-same-stack-somewhere-else.org][The same stack somewhere else]].
+That is the whole trick, developed further in [[file:26-the-same-stack-somewhere-else.org][The same stack somewhere else]].
 #+ATTR_EB: :id sources-25 :title Where this page comes from :kind sources
 #+begin_detail
 Live evidence: every transcript in this page was produced on
@@ -531,7 +494,7 @@ stable documentation uses directory URLs, so =.../cpt-repo/= resolves and
 - [[https://cvmfs.readthedocs.io/en/stable/cpt-configure/][client configuration]] and [[https://cvmfs.readthedocs.io/en/stable/apx-parameters/][the parameter list]]
 - [[https://cvmfs.readthedocs.io/en/stable/apx-security/][security]]: the two keys, the whitelist, the blacklist limit, cache trust
 - [[https://cvmfs.readthedocs.io/en/stable/apx-serverinfra/][server infrastructure]]: the storage layout
-- [[https://github.com/cvmfs/cvmfs/blob/devel/mount/default.conf][mount/default.conf]] on the devel branch: the shipped defaults, which the documentation does not restate
+- [[https://github.com/cvmfs/cvmfs/blob/devel/mount/default.conf][mount/default.conf]] on the devel branch: the bundled defaults omitted from the main documentation
 
 EESSI: [[https://www.eessi.io/docs/filesystem_layer/][the filesystem layer]] and
 [[https://www.eessi.io/docs/getting_access/native_installation/][native installation]] for the endpoints, keys and quota.
@@ -569,8 +532,8 @@ For each, name the layer and the check.
  the name.
 
 4. Missing forward proxies, or proxies without =collapsed_forwarding on=.
- The requests are identical and simultaneous, which is exactly the case
- that line exists for.
+ The requests are identical and simultaneous, the exact case
+ that directive handles.
 
 5. =CVMFS_CACHE_BASE= is =/var/lib/cvmfs= by default and the quota is
  4000 MB. Move the cache or lower the quota, and set

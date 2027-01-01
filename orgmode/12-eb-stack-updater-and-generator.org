@@ -19,8 +19,8 @@
  that writes the =.eb=, and say what still has to be built.
 2. Read a bump: name every pin that moved with the toolchain, and the
  lines that did not.
-3. Tell a port of software EasyBuild does not have from an annual
- retarget of software it does.
+3. Tell a port of software absent from EasyBuild from an annual
+ retarget of software already present.
 #+end_objectives
 eb-stack performs two tasks.
 One task is a *port* that takes input from conda-forge or Spack and produces an EasyBuild recipe.
@@ -28,7 +28,7 @@ The other task is a *bump* that rewrites an easyconfig written for one toolchain
 Neither task invokes =eb=.
 Both generate files that a human then builds.
 [[https://eb-stack.rgoswami.me][eb-stack]] is the tool.
-A planned CycloneDX SBOM is one of the files it writes.
+A planned CycloneDX Software Bill of Materials (SBOM) is one of the files it writes.
 The next figure is that SBOM for a GROMACS bump, drawn by =eb-stack stack graph= (and by =scripts/sbom_to_dot.py=).
 #+begin_export rst
 .. figure:: _static/diagrams/sbom-gromacs.svg
@@ -48,7 +48,7 @@ This page describes those two tasks and includes the files on the page.
 * A port starts as someone else's recipe
 The conda-forge feedstock for eOn 2.16.0 is frozen in eb-stack's fixtures.
 It includes name, version, sources, host dependencies, and tests.
-That file is a conda-forge feedstock, which EasyBuild cannot read.
+That file is a conda-forge feedstock that EasyBuild leaves unread.
 #+begin_src yaml
 context:
  version: "2.16.0"
@@ -103,8 +103,8 @@ easyconfigs/e/eOn/eOn-2.16.0-foss-2024a.eb
 #+end_example
 The =.eb= is an emitted recipe; EasyBuild has compiled nothing yet.
 Lock denotes solver assignment.
-Plan includes parsed foreign recipe and residuals; parser‑invented items appear as typed leftovers, not guessed dependencies.
-[[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, not a recipe]].
+Plan includes parsed foreign recipe and residuals; parser-invented items appear as typed leftovers, not guessed dependencies.
+[[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue]].
 The feedstock and the Spack recipe are side by side.
 Name and version remain retained.
 =eon= transformed into =eOn=.
@@ -139,11 +139,11 @@ configopts += "-Dwith_metatomic=true -Dwith_xtb=true -Dwith_serve=true "
 configopts += "-Dwith_rgpot=true -Dpip_metatomic=false"
 #+end_src
 Three sources are used.
-The =target_directory: subprojects/rgpot= entry became a staged extract in the full file; the widget above keeps the names.
+In the full file, =target_directory: subprojects/rgpot= is a staged extract while the widget above keeps the names.
 In the full recipe, =sanity_check_commands= runs =eonclient --version= and =python -c "import eon"=; this mirrors the feedstock's =tests:= block.
 A Spack =package.py= file is the other input.
 The paper [[cite:gamblinSpackPackageManager2015][Gamblin et al. 2015]] describes that format.
-A spec is a DAG of constraints (name, versions, variants, compiler, arch, deps). A concretiser selects one graph.
+A spec is a Directed Acyclic Graph (DAG) of constraints (name, versions, variants, compiler, arch, deps). A concretiser selects one graph.
 The same software is parsed differently.
 =--format spack= specifies the parser.
 The file is Python and is *not* executed; literal =depends_on= and =version= calls are interpreted as syntax.
@@ -167,21 +167,18 @@ The file is Python and is *not* executed; literal =depends_on= and =version= cal
    </pre>
 #+end_export
 ~depends_on("eigen@3.4:")~ (eigen 3.4 or newer) defines a range.
-EasyBuild does not support ranges ([[file:03-a-pin-is-for-one-generation.org][A pin is for one generation]]).
+EasyBuild rejects version ranges ([[file:03-a-pin-is-for-one-generation.org][A pin is for one generation]]).
 The solver selects =Eigen-3.4.0= from the robot tree for that generation.
-A =def patch(self):= that executes sed is not a file.
-It becomes a =judgment= residual.
-The emitted =.eb= does not claim that the sed occurred.
-Inspect writes the work queue. The campaign then runs it.
+A =def patch(self):= running =sed= lacks a standalone patch file and
+becomes a =judgment= residual, so the emitted =.eb= omits any claim that
+the =sed= command ran.
+Inspect writes the work queue, and the campaign then runs it.
 The queue is visible first.
 Plan then consumes the robot tree only for items already decided.
-=package inspect= uses the same parsers without performing the solve.
-It writes =package.plan.json=.
-It writes a planned SBOM.
-It produces no =.eb=.
-Use it to read residuals.
-Use =package plan= to select non‑blocking items.
-Use =package plan= to emit the file.
+=package inspect= uses the same parsers without solving, writing
+=package.plan.json= and a planned SBOM with no =.eb=.
+Read residuals from that inspection output, then run =package plan= to
+select non-blocking items and emit the recipe file.
 * A bump starts as an easyconfig that already works
 GROMACS 2024.4 builds with =foss/2023b=.
 The file exists.
@@ -245,13 +242,13 @@ That missing hash is a blocking residual, and nothing guesses a checksum for it.
 =recipe check= examines the file.
 See [[file:34-recipe-format-lint-check.org][Format, lint and check are three different questions]].
 =campaign run= is the initial command that performs compilation.
-See [[file:36-campaign-findings.org][A campaign finding is a typed failure, not a log]].
-A green plan represents the claim =resolves=.
-It does not represent the claim =builds=.
+See [[file:36-campaign-findings.org][A campaign finding is a typed failure]].
+A green plan establishes =resolves= alone and leaves =builds= open.
 #+ATTR_EB: :id EB-Port-1 :title Port, bump, or neither
 #+begin_exercise
-Four starting points. For each, name the eb-stack command, or
-say the work is not eb-stack's.
+Four starting recipes and bundles appear below. For each easyconfig or
+source starting point, name the eb-stack command or say the task sits
+outside eb-stack.
 
 1. [[https://github.com/HaoZeke/eb-stack/blob/main/fixtures/foreign_ingest/spack_qmcpack/package.py][fixtures/foreign_ingest/spack_qmcpack/package.py]], no
  QMCPACK easyconfig in the robot.
@@ -302,7 +299,7 @@ The full sequence of inspect, bump, site generation, and upstream PR appears in 
  new toolchain generation. Application version, sources and
  patches stay; every pin that lives on the toolchain moves.
 - A Spack =eigen@3.4:= is a lower bound. The robot either finds a
- pin this generation ships or the range stays a residual.
+ pin this generation provides or the range stays a residual.
 - Nothing in inspect, plan or bump compiles the package.
  =campaign run= calls =eb=.
 #+end_keypoints

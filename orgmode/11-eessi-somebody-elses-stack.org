@@ -23,7 +23,7 @@
 #+end_export
 
 #+begin_questions
-- What is EESSI, if it is not an install of EasyBuild?
+- What is EESSI, given that it arrives mounted rather than installed locally?
 - Which init script configures Lmod, and which one is irreversible?
 - When does a plan bootstrap GCC instead of using the stack?
 #+end_questions
@@ -35,26 +35,20 @@
 3. Say what a green build on your own host establishes about the other
  CPU targets.
 #+end_objectives
-A directory exists on many clusters.
-The same directory exists on many laptops.
-The directory was not built by anyone at the site.
-MultiXscale funds a large portion of EESSI's workforce.
-The funding is part of the EuroHPC Centre of Excellence (CECAM x EESSI).
+One shared directory appears on clusters and laptops alike, built outside the local site.
+MultiXscale funds a large portion of EESSI's workforce through the EuroHPC Centre of Excellence (Centre Europeen de Calcul Atomique et Moleculaire (CECAM) with EESSI).
 CASTIEL 2 is the tutorial portal rather than the build farm.
-The EFP Federated Software Catalogue (CSC.fi with Ghent) is a 2026 catalogue layer above.
+The European Federated Platform (EFP) Federated Software Catalogue (=CSC.fi= with Ghent) adds a 2026 catalogue layer above.
 Compute Canada acts as the design parent of the three-layer split.
-[[cite:boissonneaultProvidingUnifiedSoftware2019][Boissonneault, Oldeman and Taylor 2019]] [[cite:drogeEessiCrossplatformReadytouse2023][Dröge, Holanda Rusu, Hoste, van Leeuwen, O'Cais and Röblitz 2023]] evaluate why a generic binary does not constitute the stack.
-GROMACS 2020.4 on Cascade Lake achieves 1.18 ns/day when compiled for SSE 4.1. GROMACS 2020.4 on Cascade Lake achieves 1.86 ns/day when compiled for AVX‑512.
-The source code is unchanged.
-The difference is a 57 % gap.
-The production tree was created after that paper.
-The bot was created after that paper.
+Two papers are clear on why one generic binary lags behind a tuned stack: [[cite:boissonneaultProvidingUnifiedSoftware2019][Boissonneault, Oldeman and Taylor 2019]] and [[cite:drogeEessiCrossplatformReadytouse2023][Dröge, Holanda Rusu, Hoste, van Leeuwen, O'Cais and Röblitz 2023]].
+On Cascade Lake, GROMACS 2020.4 reaches 1.18 ns/day with =SSE 4.1= versus 1.86 ns/day with AVX-512 on unchanged source code, a 57% gap.
+Both the production tree and the build bot arrived after that paper.
 * The stack is a filesystem
 
 #+begin_example
 ls /cvmfs/software.eessi.io/versions/
 #+end_example
-These are versions of a complete scientific software stack: compilers, MPI and the usual libraries, tuned per microarchitecture.
+These are versions of a complete scientific software stack: compilers, Message Passing Interface (MPI), and the usual libraries, tuned per microarchitecture.
 The stack arrives on a filesystem served over HTTP.
 EESSI is not installed.
 It is mounted, or the session runs on a machine where it has already been mounted.
@@ -63,8 +57,7 @@ Select one and initialise it.
 source /cvmfs/software.eessi.io/versions/2025.06/init/lmod/bash
 #+end_example
 =init/lmod/bash= configures Lmod for the session.
-=init/bash= is the irreversible client init; do not source it to
-"just get Lmod".
+=init/bash= is the irreversible client init; avoid sourcing it just to load Lmod.
 A compatibility layer, a module tree, and a collection of toolchains are created without requiring an install step or any maintainer approval.
 Two warnings must be placed here before any other content.
 Each consumes actual time.
@@ -82,11 +75,11 @@ Then use.
 The second concerns the generation question, which determines whether the remainder of this page applies.
 * Check the generation before planning anything
 The compatibility layer is behind the newest EasyBuild toolchain generation.
-A version of EESSI includes a specific set of top‑level toolchains.
+A version of EESSI includes a specific set of top-level toolchains.
 An easyconfig names a particular generation.
 These two facts must agree.
-If they do not agree, EESSI reports the mismatch.
-An opt‑in is available.
+When they disagree, EESSI reports the mismatch.
+An opt-in is available.
 #+begin_example
 export EESSI_SITE_TOP_LEVEL_TOOLCHAINS_2025_06='[{"name": "foss", "version": "2026.1"}]'
 #+end_example
@@ -96,7 +89,7 @@ When the generation is absent from the compatibility layer, every dependency is 
 The run then begins by bootstrapping the compiler itself and downloading a couple of hundred megabytes of GCC.
 Avoid this.
 Bootstrapping an entire generation into a user prefix duplicates what EESSI's own build bots do centrally.
-It also creates a long detour to a stack that cannot be shared.
+It also creates a long detour to an unshareable stack.
 A generation gap means not yet on this EESSI version.
 A missing generation is a finding about the stack, and the mount itself works.
 * Installing on top, with EESSI-extend
@@ -139,35 +132,34 @@ Setting them afterwards changes nothing.
 =EESSI_USER_INSTALL= and =EESSI_PROJECT_INSTALL= may be set together.
 Both prefixes appear on =MODULEPATH=.
 New installs go to the user prefix.
-#+ATTR_EB: :id EB-EESSI-1 :title The 2025.06 tree does not carry 2026.1
+#+ATTR_EB: :id EB-EESSI-1 :title The 2025.06 tree omits 2026.1
 #+begin_exercise
 You have set one prefix variable, loaded =EESSI-extend= on the
 =2025.06= tree, and run a plan for an easyconfig on =foss-2026.1=.
 The run opens by fetching a couple of hundred megabytes of GCC. The
-2025.06 layer does not carry that generation.
+2025.06 layer omits that generation.
 
 1. What has happened?
 2. You could let it run. Give two reasons not to.
-3. What is the honest thing to report, and to whom?
+3. What should be reported, and to whom?
 
 #+begin_solution
-The compatibility layer for EESSI 2025.06 does not carry
-=foss-2026.1=. (It does carry =foss-2025b=; that pin would not have
-produced this plan.) Nothing above the compiler exists to be reused, so
-the plan is to build the generation itself, starting with the compiler.
+1. What happened is that the compatibility layer for EESSI 2025.06 omits
+=foss-2026.1= (it includes =foss-2025b=, so that pin would never have
+triggered this run). Nothing above the compiler exists to be reused, so
+the plan builds the generation itself starting from GCC.
 
-Two reasons not to. It duplicates work the EESSI build bots do centrally
-for every supported CPU target, where yours would cover one. And what you
-end up with is a whole generation inside a user prefix that nobody else
-can use and that you now maintain.
+2. Two reasons to stop the run: it duplicates work the EESSI build bots
+perform centrally for every supported CPU target while yours covers one,
+and it leaves an entire generation inside a user prefix that nobody else
+can share and that you now maintain.
 
-The honest report is a generation gap: this recipe needs =foss-2026.1=,
-this EESSI version's layer stops short of it, so the ceiling here is a
-build on an ordinary target rather than an EESSI-verified one. That goes
-to whoever asked for the software, and the software-layer entry is
-=module load EESSI/2026.06= (or =source= of that version's init), not
-a wait until 2026.06 is the default and not a local rebuild of
-=foss-2026.1= on 2025.06. 2026.06 is already listed under
+3. The accurate report goes to whoever requested the software and names a
+generation gap: this recipe needs =foss-2026.1=, while EESSI 2025.06
+stops short of it, capping the result at an ordinary build rather than an
+EESSI-verified one. The software-layer entry is =module load EESSI/2026.06=
+(or sourcing that version's init) instead of waiting for a new default or
+rebuilding =foss-2026.1= on 2025.06; =2026.06= already appears under
 =/cvmfs/software.eessi.io/versions/=.
 #+end_solution
 #+end_exercise
@@ -203,7 +195,7 @@ Set =APPTAINER_CACHEDIR=.
 With the older =SINGULARITY_= name also set, the older one wins.
 The newer name is dropped with no message.
 Diagnosing the host client further rarely pays.
-On one host, root-catalog fetches succeeded.
+On one host, root-catalogue fetches succeeded.
 Nested traversal stalled on that host.
 A second server disabled timeouts.
 A second server wiped the cache.
@@ -220,7 +212,7 @@ readelf -d <binary>
 ldd <binary>
 #+end_example
 =buildenv= configures =$CC= and =$CFLAGS= in the same way as EasyBuild.
-Wrappers that inject RPATH are installed.
+Wrappers that inject =RPATH= are installed.
 The two commands after =make= constitute the third check of What "installed" means, executed manually.
 The binary records a runtime path.
 Nothing resolves outside the stack.
@@ -243,7 +235,7 @@ Two conditions apply before work starts.
 The easyconfig must come first.
 A software-layer entry references an easyconfig instead of restating one.
 Deployment waits for the EasyBuild pull request to be merged, even though both can be open simultaneously.
-A green build on the host does not constitute the claim.
+A green build on the host establishes nothing for the other architectures.
 The bot builds x86-64 from generic up through Zen and Sapphire Rapids, and builds aarch64 from generic through Neoverse and Grace.
 Software that works only on the local microarchitecture is not ready, regardless of local green status.
 That matches the distinction of What "installed" means, with a larger set of trees.
@@ -256,14 +248,13 @@ Speculative listing into such a directory wedges the filesystem client for every
 Confirm that an =init/= exists before proceeding.
 *Check the generation before planning.* The compatibility layer lags behind the newest toolchain generation.
 Report a gap as a finding.
-Do not use it to bootstrap a compiler.
+Avoid using it to bootstrap a compiler.
 *One prefix variable, set before the module load.* The =EESSI-extend= reads it at load time.
 A second or late variable causes a failure that appears as the module ignoring the request.
 After that, keep two aspects in view.
-The =installpath= returns a microarchitecture‑qualified path.
-The path corresponds to What "installed" means's per‑architecture tree with the architecture visible in the path.
-The all‑CPU‑target claim belongs to the bot.
-It does not belong to the host.
+The =installpath= returns a microarchitecture-qualified path.
+The path corresponds to What "installed" means's per-architecture tree with the architecture visible in the path.
+The all-CPU-target claim belongs to the bot rather than the host.
 
 #+begin_keypoints
 - EESSI is a stack to mount rather than to install.

@@ -23,8 +23,8 @@
    A glossary entry is a name for an object the book already used.
 #+end_export
 Each term appears a single time on this page, and any page may reference it in situ.
-Encountering =versionsuffix= in [[file:08-one-easyconfig-many-installs.org][One easyconfig, many installs]] does not require the glossary; a reader who wants the complete vocabulary comes here.
-Definitions are presented mechanically rather than descriptively: they specify what the entity *is* in the code and what alterations occur when it changes.
+Encountering =versionsuffix= in [[file:08-one-easyconfig-many-installs.org][One easyconfig, many installs]] works without opening the glossary; a reader who wants the complete vocabulary comes here.
+Definitions are presented mechanically rather than descriptively: they specify what each EasyBuild parameter or class *is* in the code and what alterations occur when it changes.
 * RecipeReader
 
 #+ATTR_EB: :id term-easyconfig :title easyconfig :kind term :name easyconfig
@@ -35,9 +35,8 @@ assignments are read as parameters. EasyBuild 5.3.1 defines 110 of them
 in eight categories; five are enforced as mandatory (=name=, =version=,
 =homepage=, =description=, =toolchain=).
 
-It is executed, not parsed as data, which is why an easyconfig can
-compute a value and why a variable EasyBuild does not recognise has to be
-named =local_*=.
+It is executed, not parsed as data. An easyconfig can compute a value,
+and any variable unknown to EasyBuild must be named =local_*=.
 
 [[file:01-an-easyconfig-is-python.org][An easyconfig is Python]].
 #+end_detail
@@ -50,9 +49,9 @@ parameter, or computed from =name= when that parameter is absent:
 =_underscore_=, space to =_=), in a module file whose name is lowercased
 with dashes turned to low lines.
 
-EasyBuild 5.3.1 ships 82 generic classes in 47 modules and 282
-software-specific ones. Generic ones carry no =EB_= prefix.
-=configure_step=, =build_step= and =install_step= raise
+EasyBuild 5.3.1 includes 82 generic Python classes in 47 module files and 282
+software-specific easyblock classes. Every generic Python class carries no
+=EB_= prefix. =configure_step=, =build_step= and =install_step= raise
 =NotImplementedError= on the abstract base, so every easyblock supplies
 those three or inherits them.
 
@@ -63,7 +62,7 @@ those three or inherits them.
 #+begin_detail
 A named set of compilers and libraries, and the thing that decides which
 dependencies a build may see. =foss/2025a= is GCC, OpenMPI, OpenBLAS,
-FFTW and ScaLAPACK at one generation; its subtoolchains are
+Fastest Fourier Transform in the West (FFTW) and ScaLAPACK at one generation; its subtoolchains are
 =gompi/2025a=, =GCC/14.2.0=, =GCCcore/14.2.0= and the system toolchain.
 
 A dependency built with a *subtoolchain* of yours is usable; one built
@@ -93,7 +92,7 @@ unpacked source rather than to the extraction directory.
 The guess is =find_base_dir=, which descends while a directory has
 exactly one entry, ignoring dotfiles and a directory named =easybuild=.
 So an archive containing only =pkg-1.0/src/= starts in =pkg-1.0/src=,
-and a =start_dir= correct for a git checkout can be silently wrong for a
+and a =start_dir= correct for a git checkout can point to the wrong path in a
 release tarball of the same software.
 
 [[file:20-reading-a-failed-build.org][Reading a failed build]].
@@ -130,8 +129,8 @@ parameter belongs to one step, and most error messages name one.
 #+begin_detail
 Dependency resolution. =--robot= walks the dependency graph, finds an
 easyconfig for each unmet dependency by constructing its filename, and
-installs in order. It resolves *exact* versions: a dependency line is a
-pin, not a minimum.
+installs in order. It resolves *exact* versions: a dependency line is an
+exact pin rather than a minimum.
 
 [[file:04-the-robot.org][The robot]].
 #+end_detail
@@ -142,7 +141,7 @@ The step that decides whether an installation exists.
 =sanity_check_paths= takes =files= and =dirs=, both keys required and at
 least one non-empty, and asserts they are there.
 =sanity_check_commands= runs commands, which means the check executes the
-software. An RPATH check runs alongside and exempts =libcuda.so=,
+software. An =RPATH= check runs alongside and exempts =libcuda.so=,
 =libcuda.so.1=, =libnvidia-ml.so= and =libnvidia-ml.so.1=.
 Those four belong to the driver.
 
@@ -175,13 +174,13 @@ one package; =--optarch= sets a site-wide baseline.
 #+ATTR_EB: :id term-rpath :title RPATH :kind term :name RPATH
 #+begin_detail
 A list of library search paths recorded inside a binary. EasyBuild's
-=--rpath= writes the dependencies' library directories into every binary
-it links, so a module does not need =$LD_LIBRARY_PATH= to work.
+=--rpath= writes every dependency library directory into each linked
+binary, so a module runs without =$LD_LIBRARY_PATH=.
 
-On a heterogeneous system an RPATH containing a per-node symlink such as
-=/sw/arch/...= resolves against *the node the command runs on*, which is
-why =ldd= on a login node can report zero missing libraries for a binary
-that is broken on a GPU node.
+On a heterogeneous system, an =RPATH= containing a per-node symlink such
+as =/sw/arch/...= is resolved against *the node the command runs on*. That
+library search path behaviour explains why =ldd= on a login node can
+report zero missing libraries for a binary broken on a GPU node.
 
 [[file:27-four-things-that-actually-happened.org][Four things that actually happened]].
 #+end_detail
@@ -195,8 +194,8 @@ The generated Lua or Tcl file a user loads. Nothing writes it by hand:
 from the name, =depends_on= from =dependencies=, and the =prepend_path=
 lines from the directories that exist in the install.
 
-It always sets =$EBROOT<NAME>=, =$EBVERSION<NAME>= and
-=$EBDEVEL<NAME>=, with the name uppercased and stripped of
+It always sets =$EBROOT<name>=, =$EBVERSION<name>= and
+=$EBDEVEL<name>=, with the name uppercased and stripped of
 non-alphanumerics.
 
 [[file:19-what-a-module-exports.org][What a module exports]].
@@ -206,9 +205,9 @@ non-alphanumerics.
 #+begin_detail
 A second modulefile, generated for every install, at
 =<installdir>/easybuild/<name>-<version>-easybuild-devel= and named by
-=$EBDEVEL<NAME>=. Loading it reproduces the environment the build had,
-including =$PATH= and the modules tool's own bookkeeping variables. It cannot be
-unloaded through =$EBDEVELNAME=.
+=$EBDEVEL<name>=. Loading it reproduces the environment the build had,
+including =$PATH= and the modules tool's own bookkeeping variables.
+Unloading it through =$EBDEVELNAME= is unsupported.
 
 [[file:24-development-environments.org][Standing where the build stood]].
 #+end_detail
@@ -243,8 +242,8 @@ A site decision made once: changing it renames every module the site has.
 
 #+ATTR_EB: :id term-cvmfs :title CernVM-FS :kind term :name CernVM-FS
 #+begin_detail
-A read-only filesystem delivered over plain HTTP, with content-addressed
-immutable objects, SQLite file catalogs, and a signed manifest at the
+A read-only filesystem served over plain HTTP, with content-addressed
+immutable objects, SQLite file catalogues, and a signed manifest at the
 root. Files are fetched on demand and cached locally, and the whole tree
 is verifiable from one signature.
 
@@ -257,7 +256,7 @@ The Stratum 0 is the single writer: a release manager machine where
 =cvmfs_server transaction= and =publish= turn changes into
 content-addressed objects, atomically. A Stratum 1 is a web server
 mirroring those objects and the signed manifest, kept current by
-=cvmfs_server snapshot=. Clients talk to Stratum 1s, usually through a
+=cvmfs_server snapshot=. Clients talk to Stratum 1 servers, commonly through a
 Squid forward proxy.
 
 [[file:25-cvmfs-and-the-stratum.org][Reading a stack off the wire: CernVM-FS]].
@@ -267,7 +266,7 @@ Squid forward proxy.
 #+begin_detail
 A symlink whose *stored target* is a variable reference, expanded by the
 CernVM-FS client from its own configuration:
-=$(VAR)= or =$(VAR:-/a/default)=. What is signed is the string, so a site
+=$(var)= or =$(var:-/a/default)=. What is signed is the string, so a site
 can point the link elsewhere without invalidating the repository
 signature. EESSI's =host_injections= is stored as
 =$(EESSI_HOST_INJECTIONS:-/opt/eessi)=.
@@ -277,7 +276,7 @@ signature. EESSI's =host_injections= is stored as
 
 #+ATTR_EB: :id term-eessi :title EESSI :kind term :name EESSI
 #+begin_detail
-Three layers: CernVM-FS for delivery, a Gentoo Prefix compatibility layer
+EESSI has three layers: CernVM-FS for delivery, a Gentoo Prefix compatibility layer
 so the host distribution stops mattering, and an EasyBuild software layer
 built per microarchitecture. The host still provides the kernel, the
 drivers, the filesystem clients and the scheduler.
@@ -306,8 +305,8 @@ A Python framework for HPC regression and performance tests.
 A test is a decorated class. The configuration file describes
 the machine. The framework generates the job script and runs a
 six-stage pipeline (setup, compile, run, sanity, performance,
-cleanup). It does not look at the process exit code; a sanity
-function is the verdict.
+cleanup). It ignores the process exit code; a sanity function provides
+the verdict.
 
 [[file:39-a-reframe-test-is-a-class.org][A ReFrame test is a class]] and
 [[file:40-the-pipeline-has-six-stages.org][The pipeline has six stages]].

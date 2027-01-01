@@ -39,7 +39,7 @@
 #+end_objectives
 
 #+begin_prerequisites
-- [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue, not a recipe]]: a
+- [[file:33-inspect-residuals-and-the-plan.org][Inspect writes a work queue]]: a
  planned bundle with an emitted =.eb=.
 - [[file:23-testing.org][Testing, and the four things it can mean]]: EasyBuild's own style check
  is a different tool.
@@ -57,10 +57,9 @@ eb-stack recipe check \
  --easyconfigs /tmp/eb-stack/overlay \
  --easyconfigs "$BUNDLE/easyconfigs"
 #+end_example
-eb-stack ports a recipe. eb-stack bumps the =lint= component. eb-stack bumps the =check= component. eb-stack skips the =format= component.
-The three components are not aliases.
+While =eb-stack= ports and bumps recipes, =format=, =lint=, and =check= are distinct verification commands rather than aliases.
 * Format rewrites physical lines
-The =recipe format= performs deterministic physical‑line wrapping.
+The =recipe format= performs deterministic physical-line wrapping.
 Nothing else changes.
 Product configuration, source selection, checksums, patches and sanity paths remain as authored.
 #+begin_example
@@ -70,12 +69,11 @@ eb-stack recipe format RECIPE.eb --out FORMATTED.eb
 #+end_example
 Omit =--out= to rewrite the file in place.
 Use =--dry-run= to print the wrapping while leaving the file unchanged.
-E501 in EasyBuild style indicates the line‑length warning that this command resolves.
+E501 in EasyBuild style indicates the line-length warning that this command resolves.
 The =mechanical= residual from Inspect is "the emitter wrapped a list past the column".
-The output does not correspond to =eb --check-style=.
-The output does not reflect an opinion about =configopts=.
+The output differs from =eb --check-style= and leaves =configopts= untouched.
 A format run that changes a checksum or a patch order is a bug in the formatter.
-* Lint reports; it does not repair
+* Lint reports without editing
 * Check is the robot question
 The =recipe check= opens other files.
 #+begin_example
@@ -87,16 +85,14 @@ eb-stack recipe check \
  [--metadata-only]
 #+end_example
 Failure occurs when package metadata, checksum structure, required configuration flags, or robot dependencies are invalid.
-Missing dependencies remain missing.
-The command does not create placeholder recipes.
+Missing dependencies remain missing, with no placeholder recipes generated.
 =--metadata-only= skips the robot walk when the file itself is the question.
 The structured result lists each dependency and indicates whether a matching easyconfig exists in the overlay order.
 Later =--easyconfigs= paths override earlier ones for the same name, version, toolchain and versionsuffix, following the same rule used by =stack solve=.
-A check failure reporting an absent dependency is not a format problem.
-It indicates either a missing overlay (the eOn core-guard recipes reside in [[https://github.com/HaoZeke/eb-stack/tree/main/fixtures/eon_core_rgpot/easyconfigs][fixtures/eon_core_rgpot/easyconfigs/]] for this reason) or a stack-policy pin that selected a candidate the robot does not possess.
+A check failure reporting an absent dependency points outside formatting: it indicates either a missing overlay (the eOn core-guard recipes reside in [[https://github.com/HaoZeke/eb-stack/tree/main/fixtures/eon_core_rgpot/easyconfigs][fixtures/eon_core_rgpot/easyconfigs/]] for this reason) or a stack-policy pin absent from the robot.
 The subsequent command is not =recipe format=.
-The maintainer fixtures under [[https://github.com/HaoZeke/eb-stack/tree/main/fixtures/maintainer_*][fixtures/maintainer_*/]] constitute the other half of the check: fat vs thin, a cross-generation pin, a shell-monster, a patchelf RPATH.
-Those are =recipe check= plus the maintainer-acceptability check, which lint does not cover.
+The maintainer fixtures under [[https://github.com/HaoZeke/eb-stack/tree/main/fixtures/maintainer_*][fixtures/maintainer_*/]] constitute the other half of the check: fat vs thin, a cross-generation pin, a shell-monster, and a patchelf =RPATH=.
+Those belong to =recipe check= plus the maintainer-acceptability check, outside what lint inspects.
 #+ATTR_EB: :id EB-Recipe-1 :title Which command
 #+begin_exercise
 Four observations. Name the command that addresses each one, and
@@ -104,24 +100,24 @@ say whether it rewrites the =.eb=.
 
 1. A =dependencies= list wraps past column 120.
 2. The same list, after wrapping, still reports E501 in CI.
-3. =FFTW= is pinned to a version the upstream robot tree does not
- carry for this generation.
-4. =configopts= is missing a flag the site requires on every MPI
- package.
+3. =FFTW= is pinned to a version absent from the upstream robot tree for
+ this generation.
+4. =configopts= is missing a flag the site requires on every Message
+ Passing Interface (MPI) package.
 
 #+begin_solution
 1. =recipe format=. It rewrites physical lines. That is the
  mechanical close.
 
-2. =recipe lint=. It does not rewrite. If it still reports E501
- after format, the line is not a wrapping problem (a long URL
- with no break point, or a finding format does not own).
+2. =recipe lint=, which is read-only. If it still reports E501 after
+ format, the cause lies outside line wrapping (for instance, a long URL
+ with no break point or a check outside format's scope).
 
-3. =recipe check= against the robot. It does not rewrite. The
- overlay or the stack policy is what changes, not the wrapping.
+3. =recipe check= against the robot, also read-only. Repair the overlay
+ or the stack policy rather than rewrapping lines.
 
-4. =recipe check --require-configopt FLAG=. It does not rewrite.
- The flag is a check, not an edit.
+4. =recipe check --require-configopt FLAG=, read-only as well: the flag
+ verifies the requirement without editing the recipe.
 #+end_solution
 #+end_exercise
 
@@ -137,8 +133,8 @@ eb-stack, HaoZeke/eb-stack, read 2026-09-11:
 #+end_detail
 
 #+begin_keypoints
-- =recipe format= rewrites physical lines and nothing else.
-- =recipe lint= reports the same surface and does not write.
-- =recipe check= is the robot and metadata gate. A missing
- dependency stays a missing dependency.
+- =recipe format= rewrites physical lines alone.
+- =recipe lint= reports the same surface read-only.
+- =recipe check= runs the robot and metadata check; a missing dependency
+ stays missing.
 #+end_keypoints

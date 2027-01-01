@@ -28,7 +28,7 @@
  it.
 2. Say why a build that works in your shell can fail in a job, and the
  other way round.
-3. Name what EasyBuild does not isolate, and what that means for
+3. Name what EasyBuild leaves unisolated, and what that means for
  reproducibility.
 #+end_objectives
 A build that succeeds on one workstation but fails on another is the most common support case in this domain.
@@ -37,11 +37,10 @@ Determine what the shell might detect that the build does not, or vice versa.
 The remainder of the page describes what a build may observe.
 The explanation is an intentional policy with intentional gaps.
 * The environment is constructed, not inherited
-EasyBuild does not build within the shell's environment.
+EasyBuild constructs its own environment instead of inheriting the shell's.
 At session start, before any easyblock step, EasyBuild warns about
-previously loaded modules by default. It does not unload them.
-During =prepare=, EasyBuild loads the toolchain module and the dependency modules from [[file:02-a-toolchain-is-a-hierarchy.org][A toolchain is a hierarchy]]'s hierarchy.
-During =prepare=, EasyBuild sets the compiler variables itself.
+previously loaded modules by default while leaving them loaded.
+During =prepare=, EasyBuild is responsible for loading the toolchain module and dependency modules from [[file:02-a-toolchain-is-a-hierarchy.org][A toolchain is a hierarchy]], and then setting the compiler variables itself.
 The final step often surprises users.
 It is measured rather than asserted.
 #+begin_src ebtranscript :source "SURF Snellius, 2026-09-10, 2025 module environment" :caption "What a toolchain module does and does not export"
@@ -53,27 +52,25 @@ $ echo "EBROOTFOSS=[$EBROOTFOSS]"
 EBROOTFOSS=[/sw/arch/RHEL9/EB_production/2025/software/foss/2025a]
 #+end_src
 Loading a toolchain loads the hierarchy. Those modules export
-=PATH=, =LD_LIBRARY_PATH=, =EBROOTFOSS=, =EBROOTGCC= and the rest.
-It does not set =$CC=, =$CXX=, =$CFLAGS=, =$LIBBLAS=, or
-=$LIBSCALAPACK=.
+=PATH=, =LD_LIBRARY_PATH=, =EBROOTFOSS=, =EBROOTGCC= and the rest,
+while leaving =$CC=, =$CXX=, =$CFLAGS=, =$LIBBLAS=, and
+=$LIBSCALAPACK= unset.
 These variables exist only within a build.
 EasyBuild's toolchain object sets them from the toolchain class and from =toolchainopts=.
 [[file:16-what-a-toolchain-injects.org][What a toolchain injects]] is that page.
-Loading a toolchain does not reproduce a build's environment.
+Loading a toolchain leaves a build's environment incomplete.
 Debugging a compilation by loading =foss= and manually executing the failing command encounters this limitation.
 Few discover why the command behaves differently.
 Standing where the build stood explains how to obtain that environment in practice.
 * What gets removed, and why
 Two mechanisms exist.
-The default does not use =module purge=.
+The default avoids =module purge=.
 =detect_loaded_modules= defaults to =warn=.
 =ModulesTool.load= is invoked with =purge= False.
-Running =module purge= is documented as futile.
-Running =module purge= is documented as broken on some systems (Cray).
+Upstream documentation notes that =module purge= is futile and breaks on systems such as Cray.
 A loaded EasyBuild module (one that exported =$EBROOT*=) that was not declared still triggers a warning.
 The failure appears months later on a machine where that module is missing.
-=--filter-env-vars= omits those names from the generated modulefile.
-It does not strip them from the build environment.
+=--filter-env-vars= omits those names from the generated modulefile while leaving the build environment intact.
 Sites configure it for variables that break builds when inherited.
 =LD_LIBRARY_PATH= is the common example.
 A path in =LD_LIBRARY_PATH= overrides the toolchain's provision without a message.
@@ -81,16 +78,16 @@ The build links against an undeclared library.
 An escape hatch, =--allow-loaded-modules=, lists modules that may remain loaded.
 It exists.
 It is also the first thing to check when a build is reproducible for one user but not for another.
-* Which is why RPATH matters
+* Why =RPATH= matters
 The build environment is constructed without the *runtime* environment.
 The module is loaded by the user in the current shell.
 A binary that finds its libraries through =LD_LIBRARY_PATH= at build time may fail to locate them at run time.
 [[file:06-what-installed-means.org][What "installed" means]] describes how that failure reaches a user.
-EasyBuild provides RPATH linking, enabled by default in recent versions.
+EasyBuild provides =RPATH= linking, enabled by default in recent versions.
 The path to each library is recorded in the binary itself.
 The module still sets =LD_LIBRARY_PATH=.
-The binary does not depend on =LD_LIBRARY_PATH= being set correctly.
-A module export creates a real modulefile that prepends =LD_LIBRARY_PATH= and belongs to a tree whose binaries carry their own RPATH.
+The binary runs independently of =LD_LIBRARY_PATH=.
+A module export creates a real modulefile that prepends =LD_LIBRARY_PATH= and belongs to a tree whose binaries carry their own =RPATH=.
 * What is not isolated
 The term "reproducible" is often used loosely.
 Precise definition is required here.
@@ -107,7 +104,7 @@ Nothing in an easyconfig records which glibc version was present.
 
 A GPU build links against a library belonging to the driver rather than to the toolchain.
 
-=libcuda.so.1= is exempt from the RPATH check by default
+=libcuda.so.1= is exempt from the =RPATH= check by default
 (=--filter-rpath-sanity-libs=).
 =sanity_check_paths= never looks at it: that parameter only tests
 files the easyconfig listed under the install prefix.
@@ -146,13 +143,9 @@ Some things belong to the distribution.
 
 Listing them says they belong to the distribution.
 
-This avoids pretending to control them.
+Listing them avoids pretending to control them.
 
-EasyBuild isolates the software it built.
-
-EasyBuild isolates the environment it built in.
-
-EasyBuild does not isolate the machine.
+EasyBuild isolates the software it built and the environment it built in, while leaving the underlying machine unisolated.
 
 A stack is reproducible against a fixed operating system and processor.
 
@@ -164,11 +157,12 @@ fails for the desk on the same cluster, in the same generation, from the
 same easyconfig. The error is a missing header from a library that is
 not in =dependencies=.
 
-1. What is the most likely difference, and which mechanism from this
- page is involved?
-2. Whose build is wrong, and why is it the one that succeeded?
-3. What is the fix, and what is the wrong fix that would make the
- symptom go away?
+1. What is the most likely difference between the user's build and the
+ desk's build, and which mechanism from this page explains it?
+2. Which of the two builds is wrong, and why is it the one that
+ succeeded?
+3. What is the easyconfig fix for that library, and what is the wrong
+ fix that only masks the symptom?
 
 #+begin_solution
 The user has something loaded that the desk does not. Their build found
@@ -176,8 +170,8 @@ the header through the ambient environment rather than through a declared
 dependency. =--filter-env-vars= would not have stopped that: it only
 omits names from the generated modulefile.
 
-The build that succeeded is the wrong one. It depends on something the
-easyconfig does not state, so it is not reproducible: it works in that
+The build that succeeded is the wrong one. It depends on something absent
+from the easyconfig, so it is unreproducible: it works in that
 shell, on that day, and will fail for the next person and for the same
 person after a system change. The desk's failure is the correct
 behaviour, and it is the whole reason =detect_loaded_modules=
@@ -194,7 +188,10 @@ what it needs.
 #+end_exercise
 
 #+begin_keypoints
-- EasyBuild does not build in the shell's environment.
-- =detect_loaded_modules= defaults to =warn=. =ModulesTool.load= is called with =purge= False.
-- =module purge= is not the isolation mechanism, and it is documented as broken on Cray.
+- EasyBuild constructs a fresh build environment instead of inheriting the
+ shell's ambient paths or undeclared modules.
+- =detect_loaded_modules= defaults to =warn=, and =ModulesTool.load= runs
+ with =purge= False.
+- Isolation comes from constructed module environments and =RPATH= rather
+ than =module purge=, which is documented as broken on Cray.
 #+end_keypoints
