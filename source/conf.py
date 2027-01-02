@@ -7,6 +7,7 @@ assumed. That claim is the reason this book is built with Sphinx at all.
 """
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -293,7 +294,24 @@ def _write_sota_well_known(app, exception):
         )
 
 
+def _drop_foreign_fonts(app, exception):
+    """Take the font rules that name another host out of the style sheets.
+
+    The policy of this site allows its own fonts alone. A browser reports a
+    refused font rule on every page, also for a font that no text uses.
+    """
+    if exception is not None or app.builder.format != "html":
+        return
+    foreign = re.compile(r"@font-face\s*\{[^{}]*url\(\s*[\"']?https?://[^{}]*\}")
+    for sheet in (Path(app.outdir) / "_static").rglob("*.css"):
+        styles = sheet.read_text(encoding="utf-8")
+        own = foreign.sub("", styles)
+        if own != styles:
+            sheet.write_text(own, encoding="utf-8")
+
+
 def setup(app):
     app.connect("html-page-context", _manual_preview, priority=620)
     app.connect("doctree-resolved", _uncloak_mailto)
     app.connect("build-finished", _write_sota_well_known)
+    app.connect("build-finished", _drop_foreign_fonts)
